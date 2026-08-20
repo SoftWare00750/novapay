@@ -1,0 +1,184 @@
+import 'package:flutter/material.dart';
+import '../../core/app_colors.dart';
+import '../../data/mock_data.dart';
+import '../../models/models.dart';
+import '../../widgets/common.dart';
+import '../../widgets/primary_button.dart';
+
+class TransferAmountScreen extends StatefulWidget {
+  final Contact contact;
+  const TransferAmountScreen({super.key, required this.contact});
+
+  @override
+  State<TransferAmountScreen> createState() => _TransferAmountScreenState();
+}
+
+class _TransferAmountScreenState extends State<TransferAmountScreen> {
+  final _amountController = TextEditingController(text: '320.00');
+  bool _sending = false;
+
+  Future<void> _send() async {
+    setState(() => _sending = true);
+    await Future.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    setState(() => _sending = false);
+    _showSuccess();
+  }
+
+  void _showSuccess() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _SuccessSheet(
+        amount: _amountController.text,
+        name: widget.contact.name,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final contact = widget.contact;
+    final card = MockData.secondaryCard;
+    return Scaffold(
+      backgroundColor: AppColors.scaffoldBackground,
+      appBar: const ScreenHeader(title: 'Transfer money to'),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        child: Column(
+          children: [
+            InitialsAvatar.forContact(contact, radius: 34),
+            const SizedBox(height: 12),
+            Text(contact.name,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(contact.maskedAccount,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            const SizedBox(height: 28),
+            IntrinsicWidth(
+              child: TextField(
+                controller: _amountController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
+                decoration: const InputDecoration(
+                  prefixText: '\$ ',
+                  prefixStyle: TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ),
+            const Text('No fee', style: TextStyle(color: AppColors.textSecondary)),
+            const SizedBox(height: 28),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Select your account',
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceWhite,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6)),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [card.start, card.end]),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.credit_card_rounded,
+                        color: Colors.white, size: 20),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(card.shortMasked,
+                            style: const TextStyle(fontWeight: FontWeight.w700)),
+                        Text('Balance: \$${card.balance.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                                color: AppColors.textSecondary, fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.keyboard_arrow_down_rounded,
+                      color: AppColors.textMuted),
+                ],
+              ),
+            ),
+            const Spacer(),
+            PrimaryButton(label: 'Send', isLoading: _sending, onPressed: _send),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SuccessSheet extends StatelessWidget {
+  final String amount;
+  final String name;
+  const _SuccessSheet({required this.amount, required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(28, 36, 28, 44),
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceWhite,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(
+              color: AppColors.accentTeal.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.check_rounded, color: AppColors.accentTeal, size: 44),
+          ),
+          const SizedBox(height: 20),
+          const Text('Transfer successful',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Text('You sent \$$amount to $name',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textSecondary)),
+          const SizedBox(height: 28),
+          PrimaryButton(
+            label: 'Done',
+            onPressed: () {
+              Navigator.of(context).pop();
+              Navigator.of(context).popUntil((r) => r.isFirst);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

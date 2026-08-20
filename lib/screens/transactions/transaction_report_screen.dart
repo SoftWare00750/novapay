@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import '../../core/app_colors.dart';
+import '../../data/mock_data.dart';
+import '../../models/models.dart';
+import '../../widgets/common.dart';
+
+class TransactionReportScreen extends StatelessWidget {
+  const TransactionReportScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final grouped = <String, List<TransactionItem>>{};
+    for (final tx in MockData.transactions) {
+      grouped.putIfAbsent(tx.group, () => []).add(tx);
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.scaffoldBackground,
+      appBar: const ScreenHeader(title: 'Transaction report'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+        children: grouped.entries.expand((entry) {
+          return [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10, top: 12),
+              child: SectionLabel(entry.key),
+            ),
+            ...entry.value.map((tx) => _TxRow(tx: tx)),
+          ];
+        }).toList(),
+      ),
+    );
+  }
+}
+
+class _TxRow extends StatelessWidget {
+  final TransactionItem tx;
+  const _TxRow({required this.tx});
+
+  @override
+  Widget build(BuildContext context) {
+    final isCredit = tx.type == TxType.credit;
+    final amountColor = isCredit ? AppColors.primaryPurple : AppColors.accentRed;
+    final statusColor = tx.status == TxStatus.successful
+        ? AppColors.textSecondary
+        : AppColors.accentRed;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: tx.color.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(tx.icon, color: tx.color, size: 20),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tx.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
+                const SizedBox(height: 3),
+                StatusChip(label: tx.statusLabel, color: statusColor),
+              ],
+            ),
+          ),
+          Text(
+            '${isCredit ? '+' : '-'} \$${tx.amount.toStringAsFixed(0)}',
+            style: TextStyle(fontWeight: FontWeight.w700, color: amountColor),
+          ),
+        ],
+      ),
+    );
+  }
+}
