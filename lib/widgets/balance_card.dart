@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
+import '../core/wallet_service.dart';
 import '../models/models.dart';
 
 /// The dark gradient "wallet" card with a soft teal blob accent,
@@ -8,7 +9,16 @@ class BalanceCard extends StatelessWidget {
   final BankCard card;
   final bool showFullNumber;
 
-  const BalanceCard({super.key, required this.card, this.showFullNumber = false});
+  /// When provided, this live balance (e.g. from [WalletService]) is shown
+  /// instead of [card.balance] — used for the user's real, spendable wallet.
+  final double? balanceOverride;
+
+  const BalanceCard({
+    super.key,
+    required this.card,
+    this.showFullNumber = false,
+    this.balanceOverride,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +78,8 @@ class BalanceCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '\$${card.balance.toStringAsFixed(2)}',
+                          WalletService.formatAmount(
+                              balanceOverride ?? card.balance),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 22,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
-import '../../data/mock_data.dart';
+import '../../core/wallet_service.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
 
@@ -9,25 +9,54 @@ class TransactionReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final grouped = <String, List<TransactionItem>>{};
-    for (final tx in MockData.transactions) {
-      grouped.putIfAbsent(tx.group, () => []).add(tx);
-    }
+    final wallet = WalletService();
+    return AnimatedBuilder(
+      animation: wallet,
+      builder: (context, _) {
+        final items = wallet.transactions;
+        final grouped = <String, List<TransactionItem>>{};
+        for (final tx in items) {
+          grouped.putIfAbsent(tx.group, () => []).add(tx);
+        }
 
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
-      appBar: const ScreenHeader(title: 'Transaction report'),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-        children: grouped.entries.expand((entry) {
-          return [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10, top: 12),
-              child: SectionLabel(entry.key),
-            ),
-            ...entry.value.map((tx) => _TxRow(tx: tx)),
-          ];
-        }).toList(),
+        return Scaffold(
+          backgroundColor: AppColors.scaffoldBackground,
+          appBar: const ScreenHeader(title: 'Transaction report'),
+          body: items.isEmpty
+              ? const _EmptyTransactions()
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+                  children: grouped.entries.expand((entry) {
+                    return [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10, top: 12),
+                        child: SectionLabel(entry.key),
+                      ),
+                      ...entry.value.map((tx) => _TxRow(tx: tx)),
+                    ];
+                  }).toList(),
+                ),
+        );
+      },
+    );
+  }
+}
+
+class _EmptyTransactions extends StatelessWidget {
+  const _EmptyTransactions();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.receipt_long_rounded,
+              size: 56, color: AppColors.textMuted.withValues(alpha: 0.5)),
+          const SizedBox(height: 12),
+          const Text('No transactions yet',
+              style: TextStyle(color: AppColors.textSecondary)),
+        ],
       ),
     );
   }
@@ -70,7 +99,7 @@ class _TxRow extends StatelessWidget {
             ),
           ),
           Text(
-            '${isCredit ? '+' : '-'} \$${tx.amount.toStringAsFixed(0)}',
+            '${isCredit ? '+' : '-'} ${WalletService.formatAmount(tx.amount)}',
             style: TextStyle(fontWeight: FontWeight.w700, color: amountColor),
           ),
         ],

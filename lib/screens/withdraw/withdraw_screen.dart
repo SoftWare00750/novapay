@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/wallet_service.dart';
 import '../../data/mock_data.dart';
 import '../../widgets/common.dart';
 import '../../widgets/primary_button.dart';
@@ -16,19 +17,44 @@ class WithdrawScreen extends StatefulWidget {
 class _WithdrawScreenState extends State<WithdrawScreen> {
   int? _selectedAmount;
   bool _customSelected = false;
+  final _customAmountController = TextEditingController();
   final _phoneController = TextEditingController();
   bool _verifying = false;
 
+  double? get _amount {
+    if (_selectedAmount != null) return _selectedAmount!.toDouble();
+    if (_customSelected) return double.tryParse(_customAmountController.text);
+    return null;
+  }
+
   bool get _canVerify =>
-      (_selectedAmount != null || _customSelected) && _phoneController.text.isNotEmpty;
+      (_amount ?? 0) > 0 && _phoneController.text.isNotEmpty;
 
   Future<void> _verify() async {
+    final amount = _amount ?? 0;
     setState(() => _verifying = true);
-    await Future.delayed(const Duration(milliseconds: 700));
+
+    final success = await WalletService().debit(
+      title: 'Withdrawal to ${_phoneController.text}',
+      amount: amount,
+      icon: Icons.local_atm_rounded,
+      color: AppColors.accentBlue,
+    );
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     setState(() => _verifying = false);
+
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Insufficient balance for this withdrawal')),
+      );
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Withdrawal request submitted')),
+      SnackBar(
+          content:
+              Text('Withdrawal of ${WalletService.formatAmount(amount)} successful')),
     );
     Navigator.of(context).pop();
   }
@@ -36,6 +62,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
   @override
   void dispose() {
     _phoneController.dispose();
+    _customAmountController.dispose();
     super.dispose();
   }
 
@@ -105,7 +132,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
               childAspectRatio: 1.6,
               children: [
                 ..._amountOptions.map((amt) => _AmountChip(
-                      label: '\$$amt',
+                      label: '$kCurrencySymbol$amt',
                       selected: _selectedAmount == amt,
                       onTap: () => setState(() {
                         _selectedAmount = amt;
@@ -122,6 +149,18 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                 ),
               ],
             ),
+            if (_customSelected) ...[
+              const SizedBox(height: 14),
+              TextField(
+                controller: _customAmountController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: 'Enter amount',
+                  prefixText: '$kCurrencySymbol ',
+                ),
+              ),
+            ],
             const SizedBox(height: 28),
             PrimaryButton(
               label: 'Verify',

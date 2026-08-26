@@ -67,13 +67,17 @@ class MockData {
     const BillType(title: 'Phone credit', subtitle: 'Top up your mobile balance', icon: Icons.phone_iphone_rounded, color: AppColors.accentTeal),
   ];
 
+  /// NOTE: this list is only used as placeholder/demo content (e.g. before
+  /// [WalletService] has any real history). Real, persisted transactions are
+  /// created by [WalletService] whenever the user transfers, withdraws or
+  /// pays a bill inside the app.
   static final List<TransactionItem> transactions = [
-    const TransactionItem(title: 'Water Bill', group: 'Today', status: TxStatus.unsuccessful, type: TxType.debit, amount: 280, icon: Icons.water_drop_rounded, color: AppColors.accentBlue),
-    const TransactionItem(title: 'Income: Salary Oct', group: 'Yesterday', status: TxStatus.successful, type: TxType.credit, amount: 1200, icon: Icons.savings_rounded, color: AppColors.accentPink),
-    const TransactionItem(title: 'Electric Bill', group: 'Yesterday', status: TxStatus.successful, type: TxType.debit, amount: 480, icon: Icons.bolt_rounded, color: AppColors.accentIndigo),
-    const TransactionItem(title: 'Income: Jane transfers', group: 'Yesterday', status: TxStatus.successful, type: TxType.credit, amount: 500, icon: Icons.article_rounded, color: AppColors.accentYellow),
-    const TransactionItem(title: 'Internet Bill', group: 'Yesterday', status: TxStatus.successful, type: TxType.debit, amount: 100, icon: Icons.receipt_long_rounded, color: AppColors.accentTeal),
-    const TransactionItem(title: 'Income: Salary Oct', group: '2 days ago', status: TxStatus.successful, type: TxType.credit, amount: 1200, icon: Icons.savings_rounded, color: AppColors.accentPink),
-    const TransactionItem(title: 'Electric Bill', group: '2 days ago', status: TxStatus.successful, type: TxType.debit, amount: 480, icon: Icons.bolt_rounded, color: AppColors.accentIndigo),
+    TransactionItem(title: 'Water Bill', group: 'Today', status: TxStatus.unsuccessful, type: TxType.debit, amount: 280, icon: Icons.water_drop_rounded, color: AppColors.accentBlue),
+    TransactionItem(title: 'Income: Salary Oct', group: 'Yesterday', status: TxStatus.successful, type: TxType.credit, amount: 1200, icon: Icons.savings_rounded, color: AppColors.accentPink),
+    TransactionItem(title: 'Electric Bill', group: 'Yesterday', status: TxStatus.successful, type: TxType.debit, amount: 480, icon: Icons.bolt_rounded, color: AppColors.accentIndigo),
+    TransactionItem(title: 'Income: Jane transfers', group: 'Yesterday', status: TxStatus.successful, type: TxType.credit, amount: 500, icon: Icons.article_rounded, color: AppColors.accentYellow),
+    TransactionItem(title: 'Internet Bill', group: 'Yesterday', status: TxStatus.successful, type: TxType.debit, amount: 100, icon: Icons.receipt_long_rounded, color: AppColors.accentTeal),
+    TransactionItem(title: 'Income: Salary Oct', group: '2 days ago', status: TxStatus.successful, type: TxType.credit, amount: 1200, icon: Icons.savings_rounded, color: AppColors.accentPink),
+    TransactionItem(title: 'Electric Bill', group: '2 days ago', status: TxStatus.successful, type: TxType.debit, amount: 480, icon: Icons.bolt_rounded, color: AppColors.accentIndigo),
   ];
 }

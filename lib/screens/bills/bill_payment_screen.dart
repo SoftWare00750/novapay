@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/wallet_service.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
 import '../../widgets/primary_button.dart';
@@ -14,14 +15,30 @@ class BillPaymentScreen extends StatefulWidget {
 
 class _BillPaymentScreenState extends State<BillPaymentScreen> {
   final _idController = TextEditingController(text: '8812340098');
+  static const double _amountDue = 48.00;
   bool _paying = false;
 
   Future<void> _pay() async {
     setState(() => _paying = true);
-    await Future.delayed(const Duration(milliseconds: 800));
+
+    final success = await WalletService().debit(
+      title: widget.bill.title,
+      amount: _amountDue,
+      icon: widget.bill.icon,
+      color: widget.bill.color,
+    );
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     setState(() => _paying = false);
     if (!mounted) return;
+
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Insufficient balance to pay this bill')),
+      );
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${widget.bill.title} paid successfully')),
     );
@@ -72,8 +89,8 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
                 color: AppColors.fieldBackground,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Text('\$48.00',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+              child: Text(WalletService.formatAmount(_amountDue),
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
             ),
             const Spacer(),
             PrimaryButton(label: 'Pay now', isLoading: _paying, onPressed: _pay),

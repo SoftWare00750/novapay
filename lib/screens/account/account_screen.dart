@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/wallet_service.dart';
 import '../../data/mock_data.dart';
 import '../../models/models.dart';
 import '../../widgets/balance_card.dart';
@@ -19,7 +20,10 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   Widget build(BuildContext context) {
     final card = MockData.primaryCard;
-    return Scaffold(
+    final wallet = WalletService();
+    return AnimatedBuilder(
+      animation: wallet,
+      builder: (context, _) => Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
       appBar: const ScreenHeader(title: 'Account'),
       body: SingleChildScrollView(
@@ -29,7 +33,11 @@ class _AccountScreenState extends State<AccountScreen> {
           children: [
             Stack(
               children: [
-                BalanceCard(card: card, showFullNumber: _showNumber),
+                BalanceCard(
+                  card: card,
+                  showFullNumber: _showNumber,
+                  balanceOverride: wallet.balance,
+                ),
                 Positioned(
                   top: 18,
                   right: 18,
@@ -67,11 +75,11 @@ class _AccountScreenState extends State<AccountScreen> {
             const SizedBox(height: 12),
             const SectionLabel('DETAIL INFORMATION', spaced: true),
             const SizedBox(height: 14),
-            _InfoField(label: 'Name', value: card.holderName),
+            _InfoField(label: 'Name', value: wallet.userName),
             const SizedBox(height: 14),
-            const _InfoField(label: 'Phone Number', value: '+62 859 4412 3550'),
+            _InfoField(label: 'Phone Number', value: wallet.userPhone),
             const SizedBox(height: 14),
-            const _InfoField(label: 'E-mail', value: 'yourmail@mail.com'),
+            _InfoField(label: 'E-mail', value: wallet.userEmail),
             const SizedBox(height: 14),
             const _InfoField(label: 'Home Address', value: 'Thamrin Ave 17, Bali, Korea'),
             const SizedBox(height: 24),
@@ -87,6 +95,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -142,7 +151,7 @@ class _MiniCardTile extends StatelessWidget {
                     style: const TextStyle(
                         color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
                 const SizedBox(height: 2),
-                Text('Balance: \$${card.balance.toStringAsFixed(2)}',
+                Text('Balance: ${WalletService.formatAmount(card.balance)}',
                     style: const TextStyle(color: Colors.white70, fontSize: 12)),
               ],
             ),

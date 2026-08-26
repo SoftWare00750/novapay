@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/wallet_service.dart';
 import '../../data/mock_data.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
@@ -18,10 +19,32 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
   bool _sending = false;
 
   Future<void> _send() async {
+    final amount = double.tryParse(_amountController.text) ?? 0;
+    if (amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a valid amount')),
+      );
+      return;
+    }
+
     setState(() => _sending = true);
-    await Future.delayed(const Duration(milliseconds: 900));
+    // Real, persisted debit against the local wallet "backend".
+    final success = await WalletService().debit(
+      title: 'Transfer to ${widget.contact.name}',
+      amount: amount,
+      icon: Icons.compare_arrows_rounded,
+      color: AppColors.accentPink,
+    );
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     setState(() => _sending = false);
+
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Insufficient balance for this transfer')),
+      );
+      return;
+    }
     _showSuccess();
   }
 
@@ -46,7 +69,10 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
   Widget build(BuildContext context) {
     final contact = widget.contact;
     final card = MockData.secondaryCard;
-    return Scaffold(
+    final wallet = WalletService();
+    return AnimatedBuilder(
+      animation: wallet,
+      builder: (context, _) => Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
       appBar: const ScreenHeader(title: 'Transfer money to'),
       body: Padding(
@@ -68,7 +94,7 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
                 decoration: const InputDecoration(
-                  prefixText: '\$ ',
+                  prefixText: '$kCurrencySymbol ',
                   prefixStyle: TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -115,9 +141,9 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(card.shortMasked,
+                        Text(MockData.primaryCard.shortMasked,
                             style: const TextStyle(fontWeight: FontWeight.w700)),
-                        Text('Balance: \$${card.balance.toStringAsFixed(2)}',
+                        Text('Balance: ${WalletService.formatAmount(wallet.balance)}',
                             style: const TextStyle(
                                 color: AppColors.textSecondary, fontSize: 12)),
                       ],
@@ -132,6 +158,7 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
             PrimaryButton(label: 'Send', isLoading: _sending, onPressed: _send),
           ],
         ),
+      ),
       ),
     );
   }
@@ -166,7 +193,7 @@ class _SuccessSheet extends StatelessWidget {
           const Text('Transfer successful',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          Text('You sent \$$amount to $name',
+          Text('You sent ${WalletService.formatAmount(double.tryParse(amount) ?? 0)} to $name',
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 28),

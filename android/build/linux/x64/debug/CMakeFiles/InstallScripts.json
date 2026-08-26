@@ -1,9 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/stephtunz/Documents/novapay/android/build/linux/x64/debug/cmake_install.cmake",
-		"/home/stephtunz/Documents/novapay/android/build/linux/x64/debug/flutter/cmake_install.cmake",
-		"/home/stephtunz/Documents/novapay/android/build/linux/x64/debug/runner/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

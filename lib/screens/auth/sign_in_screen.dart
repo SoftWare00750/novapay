@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/wallet_service.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/wave_clipper.dart';
@@ -21,7 +22,10 @@ class _SignInScreenState extends State<SignInScreen> {
 
   Future<void> _signIn() async {
     setState(() => _submitting = true);
-    await Future.delayed(const Duration(milliseconds: 700));
+    // No remote auth server: this resumes (or lazily creates) the single
+    // local wallet stored on this device via WalletService/SharedPreferences.
+    await WalletService().signIn();
+    await Future.delayed(const Duration(milliseconds: 400));
     if (!mounted) return;
     setState(() => _submitting = false);
     Navigator.of(context).pushAndRemoveUntil(

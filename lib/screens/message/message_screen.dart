@@ -16,7 +16,7 @@ class _Message {
 const _messages = [
   _Message('Security Alert', 'A new device signed in to your account.', '09:41',
       Icons.shield_rounded, AppColors.accentPink, unread: true),
-  _Message('Payment received', 'Jane Cooper sent you \$500.00', 'Yesterday',
+  _Message('Payment received', 'Jane Cooper sent you ₦500.00', 'Yesterday',
       Icons.arrow_downward_rounded, AppColors.accentTeal, unread: true),
   _Message('Bill reminder', 'Your internet bill is due in 3 days.', 'Yesterday',
       Icons.receipt_long_rounded, AppColors.accentOrange),

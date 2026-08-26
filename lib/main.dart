@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core/app_theme.dart';
-import 'screens/onboarding/onboarding_screen.dart';
+import 'core/responsive.dart';
+import 'screens/splash/splash_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -15,7 +16,11 @@ class MyApp extends StatelessWidget {
       title: 'NovaPay',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const OnboardingScreen(),
+      // Keeps the phone-shaped layout centered and legible on tablets and
+      // desktop windows, while leaving phone layouts completely untouched.
+      builder: (context, child) =>
+          ResponsiveViewport(child: child ?? const SizedBox.shrink()),
+      home: const SplashScreen(),
     );
   }
 }

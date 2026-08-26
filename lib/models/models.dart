@@ -65,7 +65,12 @@ enum TxType { credit, debit }
 enum TxStatus { successful, unsuccessful, pending }
 
 /// A single transaction / activity entry.
+///
+/// Instances are created either from the bundled mock dataset (used only as
+/// placeholder/demo content) or by [WalletService], which persists them to
+/// on-device storage as the record of a real in-app transaction.
 class TransactionItem {
+  final String id;
   final String title;
   final String group; // Today, Yesterday, date label...
   final TxStatus status;
@@ -73,8 +78,10 @@ class TransactionItem {
   final double amount;
   final IconData icon;
   final Color color;
+  final DateTime date;
 
-  const TransactionItem({
+  TransactionItem({
+    String? id,
     required this.title,
     required this.group,
     required this.status,
@@ -82,6 +89,20 @@ class TransactionItem {
     required this.amount,
     required this.icon,
     required this.color,
+    DateTime? date,
+  })  : id = id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+        date = date ?? DateTime.now();
+
+  const TransactionItem.constant({
+    required this.id,
+    required this.title,
+    required this.group,
+    required this.status,
+    required this.type,
+    required this.amount,
+    required this.icon,
+    required this.color,
+    required this.date,
   });
 
   String get statusLabel {
@@ -93,6 +114,32 @@ class TransactionItem {
       case TxStatus.pending:
         return 'Pending';
     }
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'group': group,
+        'status': status.index,
+        'type': type.index,
+        'amount': amount,
+        'icon': icon.codePoint,
+        'color': color.toARGB32(),
+        'date': date.toIso8601String(),
+      };
+
+  factory TransactionItem.fromJson(Map<String, dynamic> json) {
+    return TransactionItem(
+      id: json['id'] as String?,
+      title: json['title'] as String,
+      group: json['group'] as String,
+      status: TxStatus.values[json['status'] as int],
+      type: TxType.values[json['type'] as int],
+      amount: (json['amount'] as num).toDouble(),
+      icon: IconData(json['icon'] as int, fontFamily: 'MaterialIcons'),
+      color: Color(json['color'] as int),
+      date: DateTime.parse(json['date'] as String),
+    );
   }
 }
 

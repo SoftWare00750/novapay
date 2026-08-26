@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/wallet_service.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/wave_clipper.dart';
@@ -14,16 +15,36 @@ class SignUpScreen extends StatefulWidget {
 
 class _SignUpScreenState extends State<SignUpScreen> {
   bool _submitting = false;
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   Future<void> _signUp() async {
     setState(() => _submitting = true);
-    await Future.delayed(const Duration(milliseconds: 700));
+    // Creates the local account in on-device storage. The very first time
+    // this runs, WalletService grants the ₦1,000 signup bonus as test money.
+    await WalletService().createAccount(
+      name: _nameController.text,
+      email: _emailController.text,
+      phone: _phoneController.text,
+    );
+    await Future.delayed(const Duration(milliseconds: 400));
     if (!mounted) return;
     setState(() => _submitting = false);
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const MainShell()),
       (route) => false,
     );
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -97,24 +118,28 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
                         const SizedBox(height: 28),
-                        const AppTextField(
+                        AppTextField(
+                          controller: _nameController,
                           hint: 'Full name',
                           prefixIcon: Icons.person_outline_rounded,
                         ),
                         const SizedBox(height: 16),
-                        const AppTextField(
+                        AppTextField(
+                          controller: _emailController,
                           hint: 'Email address',
                           prefixIcon: Icons.mail_outline_rounded,
                           keyboardType: TextInputType.emailAddress,
                         ),
                         const SizedBox(height: 16),
-                        const AppTextField(
+                        AppTextField(
+                          controller: _phoneController,
                           hint: 'Phone number',
                           prefixIcon: Icons.phone_outlined,
                           keyboardType: TextInputType.phone,
                         ),
                         const SizedBox(height: 16),
-                        const AppTextField(
+                        AppTextField(
+                          controller: _passwordController,
                           hint: 'Password',
                           prefixIcon: Icons.lock_outline_rounded,
                           obscureText: true,
