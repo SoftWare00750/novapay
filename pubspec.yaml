@@ -1,4 +1,4 @@
-name: opayclone
+name: novapay
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -35,6 +35,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+<<<<<<< HEAD
   # Google Fonts (Poppins) used across the app theme.
   google_fonts: ^6.2.1
 
@@ -42,6 +43,11 @@ dependencies:
   # wallet balance, transaction history and session state persist here.
   shared_preferences: ^2.3.3
 
+=======
+  # Used in lib/core/app_theme.dart for the Poppins font family.
+  google_fonts: ^6.2.1
+
+>>>>>>> daf38769e4f546229d48f6dd940568ed76f2701f
 dev_dependencies:
   flutter_test:
     sdk: flutter
