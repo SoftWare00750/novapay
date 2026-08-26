@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../data/mock_data.dart';
 import '../../models/models.dart';
@@ -14,7 +15,6 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  bool _showNumber = false;
   bool _cardActive = true;
 
   @override
@@ -27,31 +27,24 @@ class _AccountScreenState extends State<AccountScreen> {
       backgroundColor: AppColors.scaffoldBackground,
       appBar: const ScreenHeader(title: 'Account'),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        padding: EdgeInsets.fromLTRB(
+          responsiveValue(context, mobile: 24.0, tablet: 36.0, desktop: 48.0),
+          8,
+          responsiveValue(context, mobile: 24.0, tablet: 36.0, desktop: 48.0),
+          24,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Stack(
-              children: [
-                BalanceCard(
-                  card: card,
-                  showFullNumber: _showNumber,
-                  balanceOverride: wallet.balance,
-                ),
-                Positioned(
-                  top: 18,
-                  right: 18,
-                  child: GestureDetector(
-                    onTap: () => setState(() => _showNumber = !_showNumber),
-                    child: Icon(
-                      _showNumber
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: responsiveValue<double>(context, mobile: double.infinity, tablet: 460, desktop: 520),
+              ),
+              child: BalanceCard(
+                card: card,
+                balanceOverride: wallet.balance,
+                holderNameOverride: wallet.userName,
+              ),
             ),
             const SizedBox(height: 14),
             Row(
@@ -87,16 +80,40 @@ class _AccountScreenState extends State<AccountScreen> {
             const SizedBox(height: 16),
             const SectionLabel('OTHER CARDS', spaced: true),
             const SizedBox(height: 14),
-            ...MockData.cards.skip(1).map(
-                  (c) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _MiniCardTile(card: c),
-                  ),
-                ),
+            _OtherCardsLayout(cards: MockData.cards.skip(1).toList()),
           ],
         ),
       ),
       ),
+    );
+  }
+}
+
+class _OtherCardsLayout extends StatelessWidget {
+  final List<BankCard> cards;
+  const _OtherCardsLayout({required this.cards});
+
+  @override
+  Widget build(BuildContext context) {
+    final device = deviceTypeOf(context);
+    if (device == DeviceType.mobile) {
+      return Column(
+        children: cards
+            .map((c) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _MiniCardTile(card: c),
+                ))
+            .toList(),
+      );
+    }
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 14,
+      crossAxisSpacing: 14,
+      childAspectRatio: 2.6,
+      children: cards.map((c) => _MiniCardTile(card: c)).toList(),
     );
   }
 }

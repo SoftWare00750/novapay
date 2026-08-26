@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../data/mock_data.dart';
 import '../../models/models.dart';
@@ -77,7 +78,9 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
       appBar: const ScreenHeader(title: 'Transfer money to'),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-        child: Column(
+        child: ResponsiveCenter(
+          maxWidth: 480,
+          child: Column(
           children: [
             InitialsAvatar.forContact(contact, radius: 34),
             const SizedBox(height: 12),
@@ -157,6 +160,7 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
             const Spacer(),
             PrimaryButton(label: 'Send', isLoading: _sending, onPressed: _send),
           ],
+          ),
         ),
       ),
       ),

@@ -10,6 +10,14 @@ const String kCurrencySymbol = '₦';
 /// Balance every brand-new NovaPay account is credited with, in Naira.
 const double kSignupBonus = 1000.0;
 
+/// Every NovaPay wallet is backed by the same *generic* virtual card number
+/// and expiry — there's no real card issuer here, only a consistent
+/// placeholder so the card widget always has something plausible to mask
+/// and reveal. Only the cardholder name (the signed-in user's real name)
+/// is dynamic.
+const String kGenericCardNumber = '4000 1234 5678 9010';
+const String kGenericCardExpiry = '12/29';
+
 /// A tiny on-device "backend" for the app.
 ///
 /// There is no remote server: [SharedPreferences] is used as durable local

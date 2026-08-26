@@ -3,27 +3,50 @@ import '../core/app_colors.dart';
 import '../core/wallet_service.dart';
 import '../models/models.dart';
 
-/// The dark gradient "wallet" card with a soft teal blob accent,
-/// matching the Home Page / Account screens.
-class BalanceCard extends StatelessWidget {
+/// The dark gradient "wallet" card with a soft teal blob accent, matching
+/// the Home Page / Account screens.
+///
+/// This always represents the signed-in user's *real* wallet: the holder
+/// name is their real name, while the card number/expiry are a generic,
+/// fixed placeholder (there's no real card issuer behind this test wallet).
+/// Both are masked by default; tapping the eye icon reveals them.
+class BalanceCard extends StatefulWidget {
   final BankCard card;
-  final bool showFullNumber;
 
   /// When provided, this live balance (e.g. from [WalletService]) is shown
   /// instead of [card.balance] — used for the user's real, spendable wallet.
   final double? balanceOverride;
 
+  /// When provided, shown instead of [card.holderName] — used to show the
+  /// real signed-in user's name on their wallet card.
+  final String? holderNameOverride;
+
   const BalanceCard({
     super.key,
     required this.card,
-    this.showFullNumber = false,
     this.balanceOverride,
+    this.holderNameOverride,
   });
 
   @override
+  State<BalanceCard> createState() => _BalanceCardState();
+}
+
+class _BalanceCardState extends State<BalanceCard> {
+  bool _revealed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final card = widget.card;
+    final holderName = widget.holderNameOverride?.trim().isNotEmpty == true
+        ? widget.holderNameOverride!
+        : card.holderName;
+
+    final maskedNumber = '**** **** **** ${kGenericCardNumber.substring(kGenericCardNumber.length - 4)}';
+    final maskedExpiry = '**/**';
+
     return AspectRatio(
-      aspectRatio: 1.7,
+      aspectRatio: 1.6,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(26),
         child: Stack(
@@ -51,24 +74,37 @@ class BalanceCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.fromLTRB(22, 16, 14, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    card.holderName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          holderName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      _RevealButton(
+                        revealed: _revealed,
+                        onTap: () => setState(() => _revealed = !_revealed),
+                      ),
+                    ],
                   ),
                   Text(
-                    showFullNumber ? card.cardNumber : card.maskedNumber,
+                    _revealed ? kGenericCardNumber : maskedNumber,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 20,
+                      fontSize: 19,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 1.5,
                     ),
@@ -79,23 +115,41 @@ class BalanceCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           WalletService.formatAmount(
-                              balanceOverride ?? card.balance),
+                              widget.balanceOverride ?? card.balance),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 22,
+                            fontSize: 21,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      Text(
-                        card.network,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          fontStyle: FontStyle.italic,
-                          letterSpacing: 1,
-                        ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            'VALID THRU ${_revealed ? kGenericCardExpiry : maskedExpiry}',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.8),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            card.network,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              fontStyle: FontStyle.italic,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -103,6 +157,32 @@ class BalanceCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RevealButton extends StatelessWidget {
+  final bool revealed;
+  final VoidCallback onTap;
+  const _RevealButton({required this.revealed, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.16),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(7),
+          child: Icon(
+            revealed ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+            color: Colors.white,
+            size: 17,
+          ),
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../data/mock_data.dart';
 import '../../models/models.dart';
@@ -57,11 +58,17 @@ class HomeScreen extends StatelessWidget {
         final firstName = wallet.userName.trim().isEmpty
             ? MockData.currentUserName.split(' ').first
             : wallet.userName.split(' ').first;
+        final device = deviceTypeOf(context);
+        final horizontalPadding = responsiveValue(context, mobile: 24.0, tablet: 36.0, desktop: 48.0);
+        final greetingSize = responsiveValue(context, mobile: 24.0, tablet: 27.0, desktop: 30.0);
+        final gridColumns = responsiveValue(context, mobile: 3, tablet: 4, desktop: 5);
+        final cardMaxWidth = responsiveValue<double?>(context, mobile: null, tablet: 460, desktop: 520);
+
         return Scaffold(
           backgroundColor: AppColors.scaffoldBackground,
           body: SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+              padding: EdgeInsets.fromLTRB(horizontalPadding, 20, horizontalPadding, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -71,8 +78,8 @@ class HomeScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '$_greeting,\n$firstName!',
-                          style: const TextStyle(
-                            fontSize: 24,
+                          style: TextStyle(
+                            fontSize: greetingSize,
                             fontWeight: FontWeight.w700,
                             height: 1.25,
                             color: AppColors.textPrimary,
@@ -92,17 +99,21 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  BalanceCard(
-                    card: MockData.primaryCard,
-                    balanceOverride: wallet.balance,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: cardMaxWidth ?? double.infinity),
+                    child: BalanceCard(
+                      card: MockData.primaryCard,
+                      balanceOverride: wallet.balance,
+                      holderNameOverride: wallet.userName,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   GridView.count(
-                    crossAxisCount: 3,
+                    crossAxisCount: gridColumns,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 14,
+                    mainAxisSpacing: device == DeviceType.mobile ? 14 : 18,
+                    crossAxisSpacing: device == DeviceType.mobile ? 14 : 18,
                     childAspectRatio: 0.95,
                     children: MockData.quickActions
                         .map((a) => MenuGridItem(

@@ -16,12 +16,32 @@ DeviceType deviceTypeOf(BuildContext context) {
   return DeviceType.mobile;
 }
 
-/// Wraps every screen so the phone-shaped UI stays centered and readable on
-/// tablets/desktop instead of stretching full width, while behaving exactly
-/// like a normal full-bleed screen on phones.
+/// Picks a value based on the current [DeviceType], falling back to
+/// [mobile] when a larger-screen value isn't supplied.
+T responsiveValue<T>(
+  BuildContext context, {
+  required T mobile,
+  T? tablet,
+  T? desktop,
+}) {
+  switch (deviceTypeOf(context)) {
+    case DeviceType.desktop:
+      return desktop ?? tablet ?? mobile;
+    case DeviceType.tablet:
+      return tablet ?? mobile;
+    case DeviceType.mobile:
+      return mobile;
+  }
+}
+
+/// Wraps every screen so its content grows into extra space on tablet and
+/// desktop windows instead of stretching every element edge-to-edge or
+/// staying pinned to a tiny phone-width column. On phones this is a no-op.
 ///
-/// This is applied once, globally, via [MaterialApp.builder] in main.dart,
-/// so individual screens don't need to know about it.
+/// Applied once, globally, via [MaterialApp.builder] in main.dart, so
+/// individual screens don't need to know about it. Screens themselves use
+/// [deviceTypeOf] / [responsiveValue] to size grids, fonts and paddings for
+/// the extra room this makes available.
 class ResponsiveViewport extends StatelessWidget {
   final Widget child;
   const ResponsiveViewport({super.key, required this.child});
@@ -35,35 +55,25 @@ class ResponsiveViewport extends StatelessWidget {
       return child;
     }
 
-    // Tablet/desktop: center a phone-width "device" column on a soft
-    // brand-gradient backdrop so the layout never looks stretched or empty.
-    final maxContentWidth = width >= Breakpoints.desktop ? 460.0 : 520.0;
+    final maxContentWidth = width >= Breakpoints.desktop ? 900.0 : 680.0;
 
     return ColoredBox(
       color: const Color(0xFFEDEEF7),
       child: Center(
         child: Container(
           width: maxContentWidth,
-          margin: const EdgeInsets.symmetric(vertical: 28),
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(32),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.16),
-                blurRadius: 48,
-                offset: const Offset(0, 24),
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 40,
+                offset: const Offset(0, 18),
               ),
             ],
           ),
-          child: MediaQuery(
-            // Re-anchor layout calculations (e.g. SafeArea) to the
-            // constrained "device" box rather than the full desktop window.
-            data: MediaQuery.of(context).copyWith(
-              size: Size(maxContentWidth, MediaQuery.sizeOf(context).height - 56),
-            ),
-            child: child,
-          ),
+          child: child,
         ),
       ),
     );
@@ -71,8 +81,8 @@ class ResponsiveViewport extends StatelessWidget {
 }
 
 /// Centers content with a max width on larger screens; use inside a screen's
-/// body when you want the *content* (not the whole device chrome) to widen
-/// gracefully, e.g. for a settings list on a tablet in landscape.
+/// body when you want the *content* (not the whole screen) to cap its width,
+/// e.g. so a form or list doesn't stretch uncomfortably wide.
 class ResponsiveCenter extends StatelessWidget {
   final Widget child;
   final double maxWidth;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
@@ -101,7 +102,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(28, 32, 28, 40),
-                    child: Column(
+                    child: ResponsiveCenter(
+                      maxWidth: 460,
+                      child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
@@ -172,6 +175,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                         const SizedBox(height: 60),
                       ],
+                    ),
                     ),
                   ),
                 ],

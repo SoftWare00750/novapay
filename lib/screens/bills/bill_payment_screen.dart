@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
@@ -59,7 +60,9 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
       appBar: ScreenHeader(title: bill.title),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-        child: Column(
+        child: ResponsiveCenter(
+          maxWidth: 480,
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
@@ -95,6 +98,7 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
             const Spacer(),
             PrimaryButton(label: 'Pay now', isLoading: _paying, onPressed: _pay),
           ],
+          ),
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
@@ -24,17 +25,27 @@ class TransactionReportScreen extends StatelessWidget {
           appBar: const ScreenHeader(title: 'Transaction report'),
           body: items.isEmpty
               ? const _EmptyTransactions()
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-                  children: grouped.entries.expand((entry) {
-                    return [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10, top: 12),
-                        child: SectionLabel(entry.key),
+              : Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        responsiveValue(context, mobile: 24.0, tablet: 32.0, desktop: 32.0),
+                        4,
+                        responsiveValue(context, mobile: 24.0, tablet: 32.0, desktop: 32.0),
+                        24,
                       ),
-                      ...entry.value.map((tx) => _TxRow(tx: tx)),
-                    ];
-                  }).toList(),
+                      children: grouped.entries.expand((entry) {
+                        return [
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10, top: 12),
+                            child: SectionLabel(entry.key),
+                          ),
+                          ...entry.value.map((tx) => _TxRow(tx: tx)),
+                        ];
+                      }).toList(),
+                    ),
+                  ),
                 ),
         );
       },

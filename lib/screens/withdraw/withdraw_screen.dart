@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../data/mock_data.dart';
 import '../../widgets/common.dart';
@@ -73,7 +74,9 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
       appBar: const ScreenHeader(title: 'Withdraw'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-        child: Column(
+        child: ResponsiveCenter(
+          maxWidth: 480,
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
@@ -168,6 +171,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
               onPressed: _canVerify ? _verify : null,
             ),
           ],
+          ),
         ),
       ),
     );
