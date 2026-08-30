@@ -37,44 +37,89 @@ class ImagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: background ?? AppColors.primaryPurple.withValues(alpha: 0.08),
-        shape: shape,
-        borderRadius: shape == BoxShape.rectangle
-            ? (borderRadius ?? BorderRadius.circular(16))
-            : null,
-        border: Border.all(
-          color: (foreground ?? AppColors.primaryPurple).withValues(alpha: 0.35),
-          width: 1.2,
-        ),
+    return ClipPath(
+      clipper: ShapeBorderClipper(
+        shape: shape == BoxShape.circle
+            ? const CircleBorder()
+            : RoundedRectangleBorder(
+                borderRadius: borderRadius ?? BorderRadius.circular(16)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: foreground ?? AppColors.primaryPurple, size: iconSize),
-            const SizedBox(height: 4),
-            Text(
-              assetKey,
-              textAlign: TextAlign.center,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: fontSize,
-                fontWeight: FontWeight.w600,
-                color: foreground ?? AppColors.primaryPurple,
+      child: SizedBox(
+        width: width,
+        height: height,
+        // Tries .png, then .jpg, then .jpeg before giving up and drawing
+        // the labeled placeholder box — so it doesn't matter which image
+        // format you drop into assets/images/, as long as the filename
+        // (before the extension) matches assetKey exactly.
+        child: _AssetWithFallbacks(
+          basePath: 'assets/images/$assetKey',
+          extensions: const ['png', 'jpg', 'jpeg'],
+          placeholderBuilder: () => Container(
+            decoration: BoxDecoration(
+              color: background ?? AppColors.primaryPurple.withValues(alpha: 0.08),
+              shape: shape,
+              borderRadius: shape == BoxShape.rectangle
+                  ? (borderRadius ?? BorderRadius.circular(16))
+                  : null,
+              border: Border.all(
+                color: (foreground ?? AppColors.primaryPurple).withValues(alpha: 0.35),
+                width: 1.2,
               ),
             ),
-          ],
+            alignment: Alignment.center,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: foreground ?? AppColors.primaryPurple, size: iconSize),
+                  const SizedBox(height: 4),
+                  Text(
+                    assetKey,
+                    textAlign: TextAlign.center,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: fontSize,
+                      fontWeight: FontWeight.w600,
+                      color: foreground ?? AppColors.primaryPurple,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+/// Tries each extension in turn (e.g. `foo.png`, then `foo.jpg`, then
+/// `foo.jpeg`) and renders the first one that actually exists in
+/// `assets/images/`. Falls back to [placeholderBuilder] if none do.
+class _AssetWithFallbacks extends StatelessWidget {
+  final String basePath;
+  final List<String> extensions;
+  final Widget Function() placeholderBuilder;
+
+  const _AssetWithFallbacks({
+    required this.basePath,
+    required this.extensions,
+    required this.placeholderBuilder,
+  });
+
+  Widget _tryExtension(int index) {
+    if (index >= extensions.length) return placeholderBuilder();
+    return Image.asset(
+      '$basePath.${extensions[index]}',
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => _tryExtension(index + 1),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => _tryExtension(0);
 }
 
 /// Small circular placeholder for avatar / profile photos specifically
