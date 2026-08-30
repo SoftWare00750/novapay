@@ -3,6 +3,7 @@ import '../../core/app_colors.dart';
 import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/auth_illustration.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/wave_clipper.dart';
 import '../shell/main_shell.dart';
@@ -21,6 +22,19 @@ class _SignInScreenState extends State<SignInScreen> {
   final _passwordController = TextEditingController();
   bool _submitting = false;
 
+  bool get _formValid =>
+      _emailController.text.trim().isNotEmpty &&
+      _passwordController.text.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController.addListener(_onChanged);
+    _passwordController.addListener(_onChanged);
+  }
+
+  void _onChanged() => setState(() {});
+
   Future<void> _signIn() async {
     setState(() => _submitting = true);
     // No remote auth server: this resumes (or lazily creates) the single
@@ -37,6 +51,8 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   void dispose() {
+    _emailController.removeListener(_onChanged);
+    _passwordController.removeListener(_onChanged);
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -114,34 +130,18 @@ class _SignInScreenState extends State<SignInScreen> {
                           'Hello there, sign in to continue',
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
-                        const SizedBox(height: 32),
-                        Center(
-                          child: Container(
-                            width: 170,
-                            height: 170,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.primaryPurple.withValues(alpha: 0.08),
-                            ),
-                            child: Center(
-                              child: Container(
-                                width: 80,
-                                height: 80,
-                                decoration: BoxDecoration(
-                                  gradient: AppColors.buttonGradient,
-                                  borderRadius: BorderRadius.circular(22),
-                                ),
-                                child: const Icon(Icons.lock_rounded,
-                                    color: Colors.white, size: 36),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 36),
+                        const SizedBox(height: 20),
+                        const Center(
+                     child: Image(
+                     image: AssetImage('assets/images/sign_in_lock.png'),
+                      width: 92,
+                      height: 92,
+                       ),
+                     ),
+                        const SizedBox(height: 12),
                         AppTextField(
-                          hint: 'Email or phone number',
+                          hint: 'Text input',
                           controller: _emailController,
-                          prefixIcon: Icons.person_outline_rounded,
                           keyboardType: TextInputType.emailAddress,
                         ),
                         const SizedBox(height: 16),
@@ -149,7 +149,6 @@ class _SignInScreenState extends State<SignInScreen> {
                           hint: 'Password',
                           controller: _passwordController,
                           obscureText: true,
-                          prefixIcon: Icons.lock_outline_rounded,
                         ),
                         Align(
                           alignment: Alignment.centerRight,
@@ -168,7 +167,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         PrimaryButton(
                           label: 'Sign in',
                           isLoading: _submitting,
-                          onPressed: _signIn,
+                          onPressed: _formValid ? _signIn : null,
                         ),
                         const SizedBox(height: 20),
                         Row(

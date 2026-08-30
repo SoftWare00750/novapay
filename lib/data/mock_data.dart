@@ -64,7 +64,6 @@ class MockData {
     const BillType(title: 'Electric bill', subtitle: 'Pay electric bill this month', icon: Icons.bolt_rounded, color: AppColors.accentOrange),
     const BillType(title: 'Water bill', subtitle: 'Pay water bill this month', icon: Icons.water_drop_rounded, color: AppColors.accentBlue),
     const BillType(title: 'Internet bill', subtitle: 'Pay internet bill this month', icon: Icons.wifi_rounded, color: AppColors.accentPink),
-    const BillType(title: 'Phone credit', subtitle: 'Top up your mobile balance', icon: Icons.phone_iphone_rounded, color: AppColors.accentTeal),
   ];
 
   /// NOTE: this list is only used as placeholder/demo content (e.g. before

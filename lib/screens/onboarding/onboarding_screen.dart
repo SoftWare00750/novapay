@@ -1,27 +1,34 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../widgets/image_placeholder.dart';
 import '../../widgets/wave_clipper.dart';
 import '../auth/sign_in_screen.dart';
 
 class _OnboardPage {
+  final String assetKey;
   final IconData icon;
   final String title;
   final String subtitle;
-  const _OnboardPage(this.icon, this.title, this.subtitle);
+  const _OnboardPage(this.assetKey, this.icon, this.title, this.subtitle);
 }
 
 const _pages = [
+  // Matches "Landing page.png": tilted credit-card graphic on a purple/blue
+  // gradient with two frosted glass blobs behind it.
   _OnboardPage(
+    'landing_card_illustration',
     Icons.credit_card_rounded,
     'Jane Cooper',
-    'Manage every card, transfer, and bill from one simple, secure banking app.',
+    'Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam,',
   ),
   _OnboardPage(
+    'onboarding_transfer_illustration',
     Icons.bolt_rounded,
     'Instant Transfers',
     'Send money to friends and family in seconds, with zero hidden fees.',
   ),
   _OnboardPage(
+    'onboarding_security_illustration',
     Icons.shield_rounded,
     'Bank-Grade Security',
     'Your data and funds are protected with end-to-end encryption.',
@@ -142,21 +149,37 @@ class _OnboardPageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 90, 32, 200),
+      padding: const EdgeInsets.fromLTRB(32, 60, 32, 200),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Center(
-              child: Container(
-                width: 200,
-                height: 200,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.14),
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                // Frosted-glass blob, bleeding off the left edge (per design).
+                Positioned(
+                  left: -90,
+                  top: 10,
+                  child: _Blob(size: 190, opacity: 0.16),
                 ),
-                child: Icon(page.icon, color: Colors.white, size: 84),
+                // Frosted-glass blob, lower-right (per design).
+                Positioned(
+                  right: -50,
+                  bottom: 10,
+                  child: _Blob(size: 170, opacity: 0.14),
+                ),
+                // Hero illustration placeholder — swap for the real PNG.
+                Transform.rotate(
+               angle: -0.12,
+               child: Image(
+               image: AssetImage('assets/images/${page.assetKey}.png'),
+                width: 190,
+                height: 190,
               ),
+                ),
+              ],
             ),
           ),
           Text(
@@ -177,6 +200,25 @@ class _OnboardPageView extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Soft translucent circle used behind the hero illustration.
+class _Blob extends StatelessWidget {
+  final double size;
+  final double opacity;
+  const _Blob({required this.size, required this.opacity});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: opacity),
       ),
     );
   }

@@ -3,7 +3,8 @@ import '../../core/app_colors.dart';
 import '../../data/mock_data.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
-import '../transactions/transaction_report_screen.dart';
+import '../../widgets/image_placeholder.dart';
+import '../transactions/payment_history_screen.dart';
 import 'bill_payment_screen.dart';
 
 class PayBillScreen extends StatelessWidget {
@@ -29,7 +30,7 @@ class PayBillScreen extends StatelessWidget {
           const SizedBox(height: 6),
           GestureDetector(
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const TransactionReportScreen()),
+              MaterialPageRoute(builder: (_) => const PaymentHistoryScreen()),
             ),
             child: const Text(
               'Check Payment history',
@@ -80,14 +81,18 @@ class _BillTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                width: 52,
+              // Distinct multi-color illustration per bill type, per the
+              // design (Pay bill #1) — not a flat icon badge.
+              ImagePlaceholder(
+                // TODO: replace with assets/images/bill_<type>_illustration.png
+                assetKey:
+                    'bill_${bill.title.split(' ').first.toLowerCase()}_illustration',
+                width: 68,
                 height: 52,
-                decoration: BoxDecoration(
-                  color: bill.color.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(bill.icon, color: bill.color, size: 26),
+                borderRadius: BorderRadius.circular(14),
+                background: bill.color.withValues(alpha: 0.14),
+                foreground: bill.color,
+                icon: bill.icon,
               ),
             ],
           ),

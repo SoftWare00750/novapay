@@ -5,7 +5,9 @@ import '../../core/wallet_service.dart';
 import '../../data/mock_data.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/image_placeholder.dart';
 import '../../widgets/primary_button.dart';
+import '../shell/main_shell.dart';
 
 class TransferAmountScreen extends StatefulWidget {
   final Contact contact;
@@ -50,12 +52,12 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
   }
 
   void _showSuccess() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _SuccessSheet(
-        amount: _amountController.text,
-        name: widget.contact.name,
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => _TransferSuccessScreen(
+          amount: _amountController.text,
+          name: widget.contact.name,
+        ),
       ),
     );
   }
@@ -82,7 +84,11 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
           maxWidth: 480,
           child: Column(
           children: [
-            InitialsAvatar.forContact(contact, radius: 34),
+            AvatarImagePlaceholder(
+              // TODO: replace with assets/images/contact_${contact.name}.png
+              assetKey: 'contact_${contact.name.split(' ').first.toLowerCase()}',
+              radius: 34,
+            ),
             const SizedBox(height: 12),
             Text(contact.name,
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
@@ -168,47 +174,97 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
   }
 }
 
-class _SuccessSheet extends StatelessWidget {
+/// Transfer Money#3: a full success page (not a bottom sheet) with a
+/// dotted-confetti check-mark illustration, "View receipt" link, and
+/// "Close" button that returns to Home.
+class _TransferSuccessScreen extends StatelessWidget {
   final String amount;
   final String name;
-  const _SuccessSheet({required this.amount, required this.name});
+  const _TransferSuccessScreen({required this.amount, required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.scaffoldBackground,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+          child: ResponsiveCenter(
+            maxWidth: 460,
+            child: Column(
+              children: [
+                const Spacer(flex: 3),
+                SizedBox(
+                  width: 140,
+                  height: 140,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Scattered confetti dots/squiggles around the check
+                      // (kept as drawn decoration, per the design).
+                      const Positioned(top: 6, left: 46, child: _Dot(9)),
+                      const Positioned(top: 24, right: 4, child: _Dot(7)),
+                      const Positioned(bottom: 30, left: 0, child: _Dot(7)),
+                      const Positioned(bottom: 10, right: 20, child: _Dot(9)),
+                      ImagePlaceholder(
+                        // TODO: replace with assets/images/transfer_success.png
+                        assetKey: 'transfer_success',
+                        width: 84,
+                        height: 84,
+                        shape: BoxShape.circle,
+                        icon: Icons.check_rounded,
+                        iconSize: 40,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Text(
+                  '$kCurrencySymbol ${double.tryParse(amount)?.toStringAsFixed(0) ?? amount} has been sent to ${name.split(' ').first}!',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                ),
+                const Spacer(flex: 4),
+                TextButton(
+                  onPressed: () {},
+                  child: const Text(
+                    'View receipt',
+                    style: TextStyle(
+                      color: AppColors.primaryPurple,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                PrimaryButton(
+                  label: 'Close',
+                  onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const MainShell()),
+                    (route) => false,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  final double size;
+  const _Dot(this.size);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(28, 36, 28, 44),
+      width: size,
+      height: size,
       decoration: const BoxDecoration(
-        color: AppColors.surfaceWhite,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-              color: AppColors.accentTeal.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.check_rounded, color: AppColors.accentTeal, size: 44),
-          ),
-          const SizedBox(height: 20),
-          const Text('Transfer successful',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Text('You sent ${WalletService.formatAmount(double.tryParse(amount) ?? 0)} to $name',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary)),
-          const SizedBox(height: 28),
-          PrimaryButton(
-            label: 'Done',
-            onPressed: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).popUntil((r) => r.isFirst);
-            },
-          ),
-        ],
+        color: AppColors.primaryPurple,
+        shape: BoxShape.circle,
       ),
     );
   }

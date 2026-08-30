@@ -1,8 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/auth_illustration.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/wave_clipper.dart';
 import '../shell/main_shell.dart';
@@ -16,10 +18,26 @@ class SignUpScreen extends StatefulWidget {
 
 class _SignUpScreenState extends State<SignUpScreen> {
   bool _submitting = false;
+  bool _agreed = false;
   final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+
+  bool get _formValid =>
+      _agreed &&
+      _nameController.text.trim().isNotEmpty &&
+      _phoneController.text.trim().isNotEmpty &&
+      _passwordController.text.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController.addListener(_onChanged);
+    _phoneController.addListener(_onChanged);
+    _passwordController.addListener(_onChanged);
+  }
+
+  void _onChanged() => setState(() {});
 
   Future<void> _signUp() async {
     setState(() => _submitting = true);
@@ -27,7 +45,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     // this runs, WalletService grants the ₦1,000 signup bonus as test money.
     await WalletService().createAccount(
       name: _nameController.text,
-      email: _emailController.text,
       phone: _phoneController.text,
     );
     await Future.delayed(const Duration(milliseconds: 400));
@@ -41,8 +58,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   void dispose() {
+    _nameController.removeListener(_onChanged);
+    _phoneController.removeListener(_onChanged);
+    _passwordController.removeListener(_onChanged);
     _nameController.dispose();
-    _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -105,77 +124,120 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: ResponsiveCenter(
                       maxWidth: 460,
                       child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Create Account',
-                          style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryPurple,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Sign up to start managing your money',
-                          style: TextStyle(color: AppColors.textSecondary),
-                        ),
-                        const SizedBox(height: 28),
-                        AppTextField(
-                          controller: _nameController,
-                          hint: 'Full name',
-                          prefixIcon: Icons.person_outline_rounded,
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: _emailController,
-                          hint: 'Email address',
-                          prefixIcon: Icons.mail_outline_rounded,
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: _phoneController,
-                          hint: 'Phone number',
-                          prefixIcon: Icons.phone_outlined,
-                          keyboardType: TextInputType.phone,
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: _passwordController,
-                          hint: 'Password',
-                          prefixIcon: Icons.lock_outline_rounded,
-                          obscureText: true,
-                        ),
-                        const SizedBox(height: 28),
-                        PrimaryButton(
-                          label: 'Sign up',
-                          isLoading: _submitting,
-                          onPressed: _signUp,
-                        ),
-                        const SizedBox(height: 20),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text(
-                              'Already have an account? ',
-                              style: TextStyle(color: AppColors.textSecondary),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Welcome to us,',
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primaryPurple,
                             ),
-                            GestureDetector(
-                              onTap: () => Navigator.of(context).maybePop(),
-                              child: const Text(
-                                'Sign In',
-                                style: TextStyle(
-                                  color: AppColors.primaryPurple,
-                                  fontWeight: FontWeight.w700,
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Hello there, create New account',
+                            style: TextStyle(color: AppColors.textSecondary),
+                          ),
+                          const SizedBox(height: 20),
+                        const Center(
+  child: Image(
+    image: AssetImage('assets/images/sign_up_phone.png'),
+    width: 190,
+    height: 190,
+  ),
+),
+                          const SizedBox(height: 12),
+                          AppTextField(
+                            controller: _nameController,
+                            hint: 'Name',
+                          ),
+                          const SizedBox(height: 16),
+                          AppTextField(
+                            controller: _phoneController,
+                            hint: 'Text input',
+                            keyboardType: TextInputType.phone,
+                          ),
+                          const SizedBox(height: 16),
+                          AppTextField(
+                            controller: _passwordController,
+                            hint: 'Password',
+                            obscureText: true,
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: Checkbox(
+                                  value: _agreed,
+                                  onChanged: (v) =>
+                                      setState(() => _agreed = v ?? false),
+                                  activeColor: AppColors.primaryPurple,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 60),
-                      ],
-                    ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: RichText(
+                                  text: TextSpan(
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 13.5,
+                                      height: 1.4,
+                                    ),
+                                    children: [
+                                      const TextSpan(
+                                          text:
+                                              'By creating an account your aggree to our '),
+                                      TextSpan(
+                                        text: 'Term and Condtions',
+                                        style: const TextStyle(
+                                          color: AppColors.primaryPurple,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () {},
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          PrimaryButton(
+                            label: 'Sign up',
+                            isLoading: _submitting,
+                            onPressed: _formValid ? _signUp : null,
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text(
+                                'Have an account? ',
+                                style: TextStyle(color: AppColors.textSecondary),
+                              ),
+                              GestureDetector(
+                                onTap: () => Navigator.of(context).maybePop(),
+                                child: const Text(
+                                  'Sign In',
+                                  style: TextStyle(
+                                    color: AppColors.primaryPurple,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 60),
+                        ],
+                      ),
                     ),
                   ),
                 ],

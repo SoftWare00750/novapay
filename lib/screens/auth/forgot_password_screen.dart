@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/wave_clipper.dart';
+import 'change_password_screen.dart';
 
+/// Forget Password #1 (phone entry) and #2 (code entry + resend) from the
+/// design file.
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -14,19 +18,51 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   bool _codeSent = false;
   bool _submitting = false;
+  final _phoneController = TextEditingController();
+  final _codeController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _phoneController.addListener(_onChanged);
+    _codeController.addListener(_onChanged);
+  }
+
+  void _onChanged() => setState(() {});
 
   Future<void> _submit() async {
     setState(() => _submitting = true);
-    await Future.delayed(const Duration(milliseconds: 600));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     setState(() {
       _submitting = false;
       if (!_codeSent) {
         _codeSent = true;
-      } else {
-        Navigator.of(context).popUntil((r) => r.isFirst);
+        _codeController.text = '8422'; // demo/prefilled code, like the mock
       }
     });
+  }
+
+  Future<void> _resend() async {
+    setState(() => _submitting = true);
+    await Future.delayed(const Duration(milliseconds: 400));
+    if (!mounted) return;
+    setState(() => _submitting = false);
+  }
+
+  void _goChangePassword() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _phoneController.removeListener(_onChanged);
+    _codeController.removeListener(_onChanged);
+    _phoneController.dispose();
+    _codeController.dispose();
+    super.dispose();
   }
 
   @override
@@ -75,84 +111,56 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       clipper: const WaveClipper(),
                       child: Container(
                         height: 140,
-                        decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
+                        decoration:
+                            const BoxDecoration(gradient: AppColors.primaryGradient),
                       ),
                     ),
                   ),
                   SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(28, 40, 28, 40),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _codeSent ? 'Enter Code' : 'Reset Password',
-                          style: const TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryPurple,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          _codeSent
-                              ? 'We sent a 4-digit code to your email, enter it below'
-                              : "Enter your email and we'll send you a code to reset your password",
-                          style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
-                        ),
-                        const SizedBox(height: 40),
-                        Center(
-                          child: Container(
-                            width: 140,
-                            height: 140,
+                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 40),
+                    child: ResponsiveCenter(
+                      maxWidth: 460,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Card containing the form, per design.
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.primaryPurple.withValues(alpha: 0.08),
+                              color: AppColors.surfaceWhite,
+                              borderRadius: BorderRadius.circular(24),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.textPrimary.withValues(alpha: 0.06),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
                             ),
-                            child: Icon(
-                              _codeSent
-                                  ? Icons.mark_email_read_rounded
-                                  : Icons.lock_reset_rounded,
-                              color: AppColors.primaryPurple,
-                              size: 56,
-                            ),
+                            child: _codeSent ? _codeStep() : _phoneStep(),
                           ),
-                        ),
-                        const SizedBox(height: 40),
-                        if (!_codeSent)
-                          const AppTextField(
-                            hint: 'Enter your email',
-                            prefixIcon: Icons.mail_outline_rounded,
-                            keyboardType: TextInputType.emailAddress,
-                          )
-                        else
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: List.generate(4, (i) {
-                              return SizedBox(
-                                width: 64,
-                                child: TextField(
-                                  textAlign: TextAlign.center,
-                                  keyboardType: TextInputType.number,
-                                  maxLength: 1,
-                                  style: const TextStyle(
-                                    fontSize: 20,
+                          if (_codeSent) ...[
+                            const SizedBox(height: 24),
+                            Center(
+                              child: TextButton(
+                                onPressed: () => setState(() {
+                                  _codeSent = false;
+                                  _codeController.clear();
+                                }),
+                                child: const Text(
+                                  'Change your phone number',
+                                  style: TextStyle(
+                                    color: AppColors.primaryPurple,
                                     fontWeight: FontWeight.w700,
                                   ),
-                                  decoration: const InputDecoration(
-                                    counterText: '',
-                                  ),
                                 ),
-                              );
-                            }),
-                          ),
-                        const SizedBox(height: 32),
-                        PrimaryButton(
-                          label: _codeSent ? 'Verify' : 'Send code',
-                          isLoading: _submitting,
-                          onPressed: _submit,
-                        ),
-                        const SizedBox(height: 60),
-                      ],
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 160),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -161,6 +169,114 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _phoneStep() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Type your phone number',
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textMuted,
+          ),
+        ),
+        const SizedBox(height: 10),
+        AppTextField(
+          controller: _phoneController,
+          hint: '(+84) 0398829xxx',
+          keyboardType: TextInputType.phone,
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          'We texted you a code to verify your phone number',
+          style: TextStyle(color: AppColors.textSecondary, height: 1.4),
+        ),
+        const SizedBox(height: 20),
+        PrimaryButton(
+          label: 'Send',
+          isLoading: _submitting,
+          onPressed: _phoneController.text.trim().isNotEmpty ? _submit : null,
+        ),
+      ],
+    );
+  }
+
+  Widget _codeStep() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Type a code',
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textMuted,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: AppTextField(
+                controller: _codeController,
+                hint: 'Code',
+                keyboardType: TextInputType.number,
+              ),
+            ),
+            const SizedBox(width: 12),
+            SizedBox(
+              height: 56,
+              child: ElevatedButton(
+                onPressed: _submitting ? null : _resend,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.buttonActive,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                ),
+                child: const Text('Resend',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        RichText(
+          text: TextSpan(
+            style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
+            children: [
+              const TextSpan(text: 'We texted you a code to verify your phone number '),
+              TextSpan(
+                text: _phoneController.text.trim().isEmpty
+                    ? '(+84) 0398829xxx'
+                    : _phoneController.text.trim(),
+                style: const TextStyle(
+                  color: AppColors.primaryPurple,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          "This code will expired 10 minutes after this message. If you don't get a message.",
+          style: TextStyle(color: AppColors.textSecondary, height: 1.4),
+        ),
+        const SizedBox(height: 20),
+        PrimaryButton(
+          label: 'Change password',
+          onPressed:
+              _codeController.text.trim().isNotEmpty ? _goChangePassword : null,
+        ),
+      ],
     );
   }
 }

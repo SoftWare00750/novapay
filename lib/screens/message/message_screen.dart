@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../widgets/image_placeholder.dart';
 
 class _Message {
   final String title;
@@ -7,25 +8,32 @@ class _Message {
   final String time;
   final IconData icon;
   final Color color;
-  final bool unread;
+  final String logoAssetKey;
 
   const _Message(this.title, this.preview, this.time, this.icon, this.color,
-      {this.unread = false});
+      {required this.logoAssetKey});
 }
 
 const _messages = [
-  _Message('Security Alert', 'A new device signed in to your account.', '09:41',
-      Icons.shield_rounded, AppColors.accentPink, unread: true),
-  _Message('Payment received', 'Jane Cooper sent you ₦500.00', 'Yesterday',
-      Icons.arrow_downward_rounded, AppColors.accentTeal, unread: true),
-  _Message('Bill reminder', 'Your internet bill is due in 3 days.', 'Yesterday',
-      Icons.receipt_long_rounded, AppColors.accentOrange),
-  _Message('Card update', 'Your virtual card limit was increased.', '2 days ago',
-      Icons.credit_card_rounded, AppColors.accentIndigo),
-  _Message('Welcome', 'Thanks for joining NovaPay — explore your dashboard.',
-      '5 days ago', Icons.celebration_rounded, AppColors.accentBlue),
+  _Message('Bank of America', 'Bank of America : 256486 is the au…', 'Today',
+      Icons.account_balance_rounded, AppColors.primaryPurple,
+      logoAssetKey: 'logo_bank_of_america'),
+  _Message('Account', 'Your account is limited. Please foll…', '12/10',
+      Icons.person_rounded, AppColors.accentPink,
+      logoAssetKey: 'logo_account'),
+  _Message('Alert', 'Your statement is ready for you to…', '11/10',
+      Icons.flag_rounded, AppColors.accentBlue,
+      logoAssetKey: 'logo_alert'),
+  _Message('Paypal', 'Your account has been locked. Ple…', '10/11',
+      Icons.attach_money_rounded, AppColors.accentOrange,
+      logoAssetKey: 'logo_paypal'),
+  _Message('Withdraw', 'Dear customer, 2987456 is your co…', '10/12',
+      Icons.account_balance_wallet_rounded, AppColors.accentTeal,
+      logoAssetKey: 'logo_withdraw'),
 ];
 
+/// Message.png: header with back chevron, then a stack of white message
+/// cards (icon badge, title, one-line preview, date).
 class MessageScreen extends StatelessWidget {
   const MessageScreen({super.key});
 
@@ -35,69 +43,78 @@ class MessageScreen extends StatelessWidget {
       backgroundColor: AppColors.scaffoldBackground,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+          padding: const EdgeInsets.fromLTRB(8, 8, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Messages',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                  ),
+                  const SizedBox(width: 4),
+                  const Text('Message',
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                ],
+              ),
               const SizedBox(height: 18),
               Expanded(
                 child: ListView.separated(
+                  padding: const EdgeInsets.only(left: 8, bottom: 24),
                   itemCount: _messages.length,
-                  separatorBuilder: (_, _) => const Divider(height: 26),
+                  separatorBuilder: (_, _) => const SizedBox(height: 14),
                   itemBuilder: (context, i) {
                     final m = _messages[i];
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: m.color.withValues(alpha: 0.14),
+                    return Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceWhite,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ImagePlaceholder(
+                            // TODO: replace with assets/images/<logoAssetKey>.png
+                            assetKey: m.logoAssetKey,
+                            width: 44,
+                            height: 44,
                             borderRadius: BorderRadius.circular(14),
+                            background: m.color,
+                            foreground: Colors.white,
+                            icon: m.icon,
                           ),
-                          child: Icon(m.icon, color: m.color, size: 22),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(m.title,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w700, fontSize: 14.5)),
-                              const SizedBox(height: 3),
-                              Text(m.preview,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      color: AppColors.textSecondary, fontSize: 13)),
-                            ],
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(m.title,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700, fontSize: 15)),
+                                const SizedBox(height: 3),
+                                Text(m.preview,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: AppColors.textSecondary, fontSize: 13)),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(m.time,
-                                style: const TextStyle(
-                                    color: AppColors.textMuted, fontSize: 11.5)),
-                            if (m.unread) ...[
-                              const SizedBox(height: 8),
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.primaryPurple,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(m.time,
+                              style: const TextStyle(
+                                  color: AppColors.textMuted, fontSize: 11.5)),
+                        ],
+                      ),
                     );
                   },
                 ),

@@ -52,6 +52,10 @@ class AppColors {
   static const Color textSecondary = Color(0xFF8A8CA5);
   static const Color textMuted = Color(0xFFB0B2C3);
 
+  // Pill button states (Button/Primary/Active + Dissable design assets).
+  static const Color buttonActive = Color(0xFF4B3FCB);
+  static const Color buttonDisabledFill = Color(0xFFEEF0FB);
+
   static const List<Color> avatarPalette = [
     accentBlue,
     accentPink,
