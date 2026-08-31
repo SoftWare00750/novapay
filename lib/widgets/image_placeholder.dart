@@ -20,6 +20,7 @@ class ImagePlaceholder extends StatelessWidget {
   final IconData icon;
   final double iconSize;
   final double fontSize;
+  final BoxFit fit;
 
   const ImagePlaceholder({
     super.key,
@@ -33,6 +34,7 @@ class ImagePlaceholder extends StatelessWidget {
     this.icon = Icons.image_outlined,
     this.iconSize = 22,
     this.fontSize = 9,
+    this.fit = BoxFit.cover,
   });
 
   @override
@@ -54,6 +56,7 @@ class ImagePlaceholder extends StatelessWidget {
         child: _AssetWithFallbacks(
           basePath: 'assets/images/$assetKey',
           extensions: const ['png', 'jpg', 'jpeg'],
+          fit: fit,
           placeholderBuilder: () => Container(
             decoration: BoxDecoration(
               color: background ?? AppColors.primaryPurple.withValues(alpha: 0.08),
@@ -101,11 +104,13 @@ class ImagePlaceholder extends StatelessWidget {
 class _AssetWithFallbacks extends StatelessWidget {
   final String basePath;
   final List<String> extensions;
+  final BoxFit fit;
   final Widget Function() placeholderBuilder;
 
   const _AssetWithFallbacks({
     required this.basePath,
     required this.extensions,
+    required this.fit,
     required this.placeholderBuilder,
   });
 
@@ -113,7 +118,7 @@ class _AssetWithFallbacks extends StatelessWidget {
     if (index >= extensions.length) return placeholderBuilder();
     return Image.asset(
       '$basePath.${extensions[index]}',
-      fit: BoxFit.cover,
+      fit: fit,
       errorBuilder: (context, error, stackTrace) => _tryExtension(index + 1),
     );
   }
