@@ -154,19 +154,20 @@ class _OnboardPageView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Center(
-              child: ImagePlaceholder(
-                // TODO: replace with assets/images/<assetKey>.png
-                assetKey: page.assetKey,
-                width: double.infinity,
-                height: 220,
-                borderRadius: BorderRadius.zero,
-                background: Colors.white.withValues(alpha: 0.16),
-                foreground: Colors.white,
-                icon: page.icon,
-              ),
-            ),
-          ),
+        child: Center(
+        child: ImagePlaceholder(
+        // TODO: replace with assets/images/<assetKey>.png
+        assetKey: page.assetKey,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.contain,
+        borderRadius: BorderRadius.zero,
+        background: Colors.white.withValues(alpha: 0.16),
+        foreground: Colors.white,
+        icon: page.icon,
+    ),
+  ),
+),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Column(
@@ -174,7 +175,7 @@ class _OnboardPageView extends StatelessWidget {
               children: [
                 Text(
                   page.title,
-                  style: const TextStyle(
+                    style: const TextStyle(
                     color: Colors.white,
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
