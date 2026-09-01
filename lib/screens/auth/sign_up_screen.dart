@@ -155,7 +155,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           const SizedBox(height: 16),
                           AppTextField(
                             controller: _emailController,
-                            hint: 'e-mail address',
+                            hint: 'E-mailaddress',
                             keyboardType: TextInputType.emailAddress,
                           ),
                           const SizedBox(height: 16),
