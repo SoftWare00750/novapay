@@ -140,7 +140,7 @@ class _SignInScreenState extends State<SignInScreen> {
                      ),
                         const SizedBox(height: 12),
                         AppTextField(
-                          hint: 'Text input',
+                          hint: 'e-mail address',
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                         ),

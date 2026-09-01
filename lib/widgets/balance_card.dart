@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../core/app_colors.dart';
 import '../core/wallet_service.dart';
 import '../models/models.dart';
 
@@ -42,9 +41,6 @@ class _BalanceCardState extends State<BalanceCard> {
         ? widget.holderNameOverride!
         : card.holderName;
 
-    final maskedNumber = '**** **** **** ${kGenericCardNumber.substring(kGenericCardNumber.length - 4)}';
-    final maskedExpiry = '**/**';
-
     return AspectRatio(
       aspectRatio: 1.6,
       child: ClipRRect(
@@ -69,15 +65,14 @@ class _BalanceCardState extends State<BalanceCard> {
                 height: 120,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.cardTealBlob.withValues(alpha: 0.55),
+                  color: card.blobColor.withValues(alpha: 0.55),
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 16, 14, 18),
+              padding: const EdgeInsets.fromLTRB(22, 18, 16, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,15 +95,28 @@ class _BalanceCardState extends State<BalanceCard> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 4),
                   Text(
-                    _revealed ? kGenericCardNumber : maskedNumber,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.5,
+                    card.tier,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
+                  const Spacer(),
+                  Text(
+                    _revealed ? kGenericCardNumber : card.maskedNumber,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -129,16 +137,18 @@ class _BalanceCardState extends State<BalanceCard> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(
-                            'VALID THRU ${_revealed ? kGenericCardExpiry : maskedExpiry}',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.8),
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.4,
+                          if (_revealed) ...[
+                            Text(
+                              'VALID THRU $kGenericCardExpiry',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.8),
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.4,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 3),
+                            const SizedBox(height: 3),
+                          ],
                           Text(
                             card.network,
                             style: const TextStyle(

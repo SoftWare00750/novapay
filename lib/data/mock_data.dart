@@ -9,22 +9,26 @@ class MockData {
 
   static const primaryCard = BankCard(
     holderName: 'Gega Smith',
+    tier: 'OverBridge Expert',
     cardNumber: '4756123456789018',
     expiryDate: '02/30',
     balance: 3469.52,
     network: 'VISA',
     start: AppColors.cardNavyDark,
     end: AppColors.primaryPurple,
+    blobColor: AppColors.cardTealBlob,
   );
 
   static const secondaryCard = BankCard(
-    holderName: 'Gega Smith',
-    cardNumber: '5300123456782236',
+    holderName: 'John Smith',
+    tier: 'Amazon Platinium',
+    cardNumber: '4756123456789018',
     expiryDate: '11/28',
-    balance: 5300.00,
+    balance: 3469.52,
     network: 'Mastercard',
-    start: AppColors.accentRed,
-    end: AppColors.accentOrange,
+    start: AppColors.accentOrange,
+    end: AppColors.accentYellow,
+    blobColor: Colors.white,
   );
 
   static final List<BankCard> cards = [primaryCard, secondaryCard];

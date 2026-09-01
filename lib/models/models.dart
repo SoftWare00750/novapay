@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 /// A bank/debit card belonging to the user.
 class BankCard {
   final String holderName;
+
+  /// Card tier/plan label shown under the holder name, e.g. "OverBridge
+  /// Expert" or "Amazon Platinium".
+  final String tier;
   final String cardNumber;
   final String expiryDate;
   final double balance;
@@ -10,19 +14,28 @@ class BankCard {
   final Color start;
   final Color end;
 
+  /// Color of the soft decorative blob in the card's top-right corner.
+  final Color blobColor;
+
   const BankCard({
     required this.holderName,
+    required this.tier,
     required this.cardNumber,
     required this.expiryDate,
     required this.balance,
     required this.network,
     required this.start,
     required this.end,
+    this.blobColor = const Color(0xFF52D5BA),
   });
 
+  /// Partial mask that keeps the first and last 4 digits visible, grouped
+  /// like "4756 •••• •••• 9018" — matches the card design.
   String get maskedNumber {
-    final last4 = cardNumber.substring(cardNumber.length - 4);
-    return '**** **** **** $last4';
+    final digits = cardNumber.replaceAll(RegExp(r'\s'), '');
+    final first4 = digits.substring(0, 4);
+    final last4 = digits.substring(digits.length - 4);
+    return '$first4 •••• •••• $last4';
   }
 
   String get shortMasked {

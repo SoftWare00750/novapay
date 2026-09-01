@@ -20,20 +20,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
   bool _submitting = false;
   bool _agreed = false;
   final _nameController = TextEditingController();
-  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
   bool get _formValid =>
       _agreed &&
       _nameController.text.trim().isNotEmpty &&
-      _phoneController.text.trim().isNotEmpty &&
+      _emailController.text.trim().isNotEmpty &&
       _passwordController.text.trim().isNotEmpty;
 
   @override
   void initState() {
     super.initState();
     _nameController.addListener(_onChanged);
-    _phoneController.addListener(_onChanged);
+    _emailController.addListener(_onChanged);
     _passwordController.addListener(_onChanged);
   }
 
@@ -45,7 +45,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     // this runs, WalletService grants the ₦1,000 signup bonus as test money.
     await WalletService().createAccount(
       name: _nameController.text,
-      phone: _phoneController.text,
+      email: _emailController.text,
     );
     await Future.delayed(const Duration(milliseconds: 400));
     if (!mounted) return;
@@ -59,10 +59,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   void dispose() {
     _nameController.removeListener(_onChanged);
-    _phoneController.removeListener(_onChanged);
+    _emailController.removeListener(_onChanged);
     _passwordController.removeListener(_onChanged);
     _nameController.dispose();
-    _phoneController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -154,9 +154,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
                           const SizedBox(height: 16),
                           AppTextField(
-                            controller: _phoneController,
-                            hint: 'Text input',
-                            keyboardType: TextInputType.phone,
+                            controller: _emailController,
+                            hint: 'e-mail address',
+                            keyboardType: TextInputType.emailAddress,
                           ),
                           const SizedBox(height: 16),
                           AppTextField(

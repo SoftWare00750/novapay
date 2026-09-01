@@ -15,6 +15,10 @@ const _monthlySpending = <String, double>{
   'JUN': 300,
 };
 
+/// Top of the Y axis for the monthly spending chart, in whole
+/// currency units — matches the "0..600" gridlines in the design.
+const double _chartAxisMax = 600;
+
 /// Transaction Report.png (chronological history) and Transaction
 /// Report#2.png (Money In/Out + monthly spending chart + budget cards),
 /// switched via a simple segmented control.
@@ -226,7 +230,6 @@ class _AnalyticsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maxVal = _monthlySpending.values.reduce((a, b) => a > b ? a : b);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
       children: [
@@ -269,45 +272,90 @@ class _AnalyticsView extends StatelessWidget {
               const Text('Monthly Spending',
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
               const SizedBox(height: 18),
-              SizedBox(
-                height: 180,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: _monthlySpending.entries.map((e) {
-                    final heightFraction = e.value / maxVal;
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            FractionallySizedBox(
-                              heightFactor: heightFraction,
-                              child: Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      AppColors.primaryBlue,
-                                      AppColors.primaryPurple,
-                                    ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Y axis labels: 600 down to 0.
+                  SizedBox(
+                    width: 26,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (int v = _chartAxisMax.toInt(); v >= 0; v -= 100)
+                          Text('$v',
+                              textAlign: TextAlign.right,
+                              style: const TextStyle(
+                                  fontSize: 9.5, color: AppColors.textMuted)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SizedBox(
+                      height: 160,
+                      child: Stack(
+                        children: [
+                          // Horizontal gridlines, one per axis label.
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              for (int v = _chartAxisMax.toInt(); v >= 0; v -= 100)
+                                Container(height: 1, color: AppColors.divider),
+                            ],
+                          ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: _monthlySpending.entries.map((e) {
+                              final heightFraction = e.value / _chartAxisMax;
+                              return Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                                  child: FractionallySizedBox(
+                                    heightFactor: heightFraction,
+                                    child: Container(
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            AppColors.primaryBlue,
+                                            AppColors.primaryPurple,
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                    ),
                                   ),
-                                  borderRadius: BorderRadius.circular(6),
                                 ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(e.key,
-                                style: const TextStyle(
-                                    fontSize: 10.5, color: AppColors.textMuted)),
-                          ],
-                        ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
                       ),
-                    );
-                  }).toList(),
-                ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const SizedBox(width: 34),
+                  Expanded(
+                    child: Row(
+                      children: _monthlySpending.keys
+                          .map((label) => Expanded(
+                                child: Text(
+                                  label,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                      fontSize: 10.5, color: AppColors.textMuted),
+                                ),
+                              ))
+                          .toList(),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -339,6 +387,7 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final valueColor = dark ? Colors.white : AppColors.textPrimary;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -356,11 +405,19 @@ class _SummaryCard extends StatelessWidget {
               style: TextStyle(
                   fontSize: 13, color: dark ? Colors.white70 : AppColors.textSecondary)),
           const SizedBox(height: 8),
-          Text(value,
-              style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: dark ? Colors.white : AppColors.textPrimary)),
+          Row(
+            children: [
+              Flexible(
+                child: Text(value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w700, color: valueColor)),
+              ),
+              const SizedBox(width: 6),
+              Icon(Icons.trending_up_rounded, size: 16, color: valueColor),
+            ],
+          ),
         ],
       ),
     );
