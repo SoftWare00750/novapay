@@ -5,12 +5,13 @@ import '../models/models.dart';
 import 'app_colors.dart';
 
 /// Currency used across the whole app.
-const String kCurrencySymbol = '₦';
+/// Demo rate, not a live exchange rate. Balances are stored in Naira.
+const double kNairaPerDollar = 1500;
 
-/// Balance every brand-new NovaPay account is credited with, in Naira.
+/// Balance every brand-new Nova Pay account is credited with, in Naira.
 const double kSignupBonus = 1000.0;
 
-/// Every NovaPay wallet is backed by the same *generic* virtual card number
+/// Every Nova Pay wallet is backed by the same *generic* virtual card number
 /// and expiry — there's no real card issuer here, only a consistent
 /// placeholder so the card widget always has something plausible to mask
 /// and reveal. Only the cardholder name (the signed-in user's real name)
@@ -42,6 +43,24 @@ class WalletService extends ChangeNotifier {
   static const _kAccountCreated = 'novapay.accountCreated';
 
   SharedPreferences? _prefs;
+
+  bool _isUsd = false;
+  String get currencySymbol => _isUsd ? r'$' : '₦';
+
+  /// Converts an amount typed in the display currency to Naira.
+  double toNaira(double value) => _isUsd ? value * kNairaPerDollar : value;
+
+  Future<void> toggleCurrency() async {
+    _isUsd = !_isUsd;
+    notifyListeners();
+    await _prefs?.setBool('novapay.isUsd', _isUsd);
+  }
+
+  /// Re-formats dollar sample text such as "- $50" in the chosen currency.
+  static String money(String text) => text.replaceAllMapped(
+      RegExp(r'\$([\d,]+(\.\d+)?)'),
+      (m) => formatAmount(
+          double.parse(m[1]!.replaceAll(',', '')) * kNairaPerDollar));
   bool _ready = false;
   bool get isReady => _ready;
 
@@ -77,6 +96,7 @@ class WalletService extends ChangeNotifier {
     _userEmail = prefs.getString(_kUserEmail) ?? _userEmail;
     _userPhone = prefs.getString(_kUserPhone) ?? _userPhone;
     _isLoggedIn = prefs.getBool(_kLoggedIn) ?? false;
+    _isUsd = prefs.getBool('novapay.isUsd') ?? false;
 
     final raw = prefs.getStringList(_kTransactions) ?? const [];
     _transactions
@@ -246,7 +266,8 @@ class WalletService extends ChangeNotifier {
 
   /// Formats an amount with the app currency symbol, e.g. "₦1,000.00".
   static String formatAmount(double amount) {
-    final fixed = amount.toStringAsFixed(2);
+    final usd = instance._isUsd;
+    final fixed = (usd ? amount / kNairaPerDollar : amount).toStringAsFixed(2);
     final parts = fixed.split('.');
     final whole = parts[0];
     final buf = StringBuffer();
@@ -255,7 +276,7 @@ class WalletService extends ChangeNotifier {
       buf.write(whole[i]);
       if (posFromEnd > 1 && posFromEnd % 3 == 1) buf.write(',');
     }
-    return '$kCurrencySymbol$buf.${parts[1]}';
+    return '${instance.currencySymbol}$buf.${parts[1]}';
   }
 
   /// Wipes all locally stored wallet/profile data (used for testing/reset).

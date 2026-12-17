@@ -13,13 +13,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'NovaPay',
+      title: 'Nova Pay',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       // Keeps the phone-shaped layout centered and legible on tablets and
       // desktop windows, while leaving phone layouts completely untouched.
       builder: (context, child) =>
-          ResponsiveViewport(child: child ?? const SizedBox.shrink()),
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.2,
+            child: ResponsiveViewport(child: child ?? const SizedBox.shrink()),
+          ),
       home: const SplashScreen(),
     );
   }

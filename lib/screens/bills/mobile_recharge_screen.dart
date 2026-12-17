@@ -8,7 +8,7 @@ import '../../widgets/image_placeholder.dart';
 import '../../widgets/primary_button.dart';
 import '../shell/main_shell.dart';
 
-const _amountOptions = [10, 20, 30];
+const _amountOptions = [100, 200, 500];
 
 class _Beneficiary {
   final String name;
@@ -168,7 +168,7 @@ class _MobileRechargeScreenState extends State<MobileRechargeScreen> {
                     for (var i = 0; i < _amountOptions.length; i++) ...[
                       Expanded(
                         child: _AmountChip(
-                          label: '$kCurrencySymbol${_amountOptions[i]}',
+                          label: WalletService.formatAmount(_amountOptions[i].toDouble()),
                           selected: _selectedAmount == _amountOptions[i],
                           onTap: () =>
                               setState(() => _selectedAmount = _amountOptions[i]),
@@ -362,7 +362,7 @@ class _RechargeConfirmScreenState extends State<_RechargeConfirmScreen> {
               const Text('Amount',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
               const SizedBox(height: 8),
-              _ReadonlyField('$kCurrencySymbol${widget.amount.toStringAsFixed(0)}'),
+              _ReadonlyField(WalletService.formatAmount(widget.amount)),
               const Spacer(),
               PrimaryButton(
                   label: 'Confirm', isLoading: _confirming, onPressed: _confirm),

@@ -1,3 +1,4 @@
+import '../../core/wallet_service.dart';
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 
@@ -150,7 +151,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                                       style: TextStyle(
                                           color: AppColors.textSecondary, fontSize: 12.5)),
                                   const SizedBox(height: 4),
-                                  Text(e.amount,
+                                  Text(WalletService.money(e.amount),
                                       style: const TextStyle(
                                           color: AppColors.primaryPurple,
                                           fontWeight: FontWeight.w700,

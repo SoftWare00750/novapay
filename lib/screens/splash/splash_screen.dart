@@ -4,7 +4,7 @@ import '../../core/wallet_service.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../shell/main_shell.dart';
 
-/// The very first screen shown when NovaPay launches: brand logo on the
+/// The very first screen shown when Nova Pay launches: brand logo on the
 /// signature blue-to-purple gradient, matching the design system's onboarding
 /// wave. While it's on screen, the local wallet "backend" is initialized so
 /// the very next screen already knows whether this device has an account.
@@ -94,7 +94,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     const SizedBox(height: 28),
                     const Text(
-                      'NovaPay',
+                      'Nova Pay',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 30,

@@ -408,7 +408,7 @@ class _SummaryCard extends StatelessWidget {
           Row(
             children: [
               Flexible(
-                child: Text(value,
+                child: Text(WalletService.money(value),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -458,7 +458,7 @@ class _BudgetCard extends StatelessWidget {
               ],
             ),
           ),
-          Text(value,
+          Text(WalletService.money(value),
               style: const TextStyle(
                   color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
         ],

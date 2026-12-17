@@ -89,6 +89,16 @@ class _BalanceCardState extends State<BalanceCard> {
                           ),
                         ),
                       ),
+                      TextButton(
+                        onPressed: () async {
+                          await WalletService().toggleCurrency();
+                          if (mounted) setState(() {});
+                        },
+                        child: Text(
+                          WalletService().currencySymbol == '₦' ? '₦ NGN' : r'$ USD',
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                      ),
                       _RevealButton(
                         revealed: _revealed,
                         onTap: () => setState(() => _revealed = !_revealed),

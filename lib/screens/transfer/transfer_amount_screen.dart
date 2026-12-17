@@ -18,7 +18,7 @@ class TransferAmountScreen extends StatefulWidget {
 }
 
 class _TransferAmountScreenState extends State<TransferAmountScreen> {
-  final _amountController = TextEditingController(text: '320.00');
+  final _amountController = TextEditingController(text: '');
   bool _sending = false;
 
   Future<void> _send() async {
@@ -34,7 +34,7 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
     // Real, persisted debit against the local wallet "backend".
     final success = await WalletService().debit(
       title: 'Transfer to ${widget.contact.name}',
-      amount: amount,
+      amount: WalletService().toNaira(amount),
       icon: Icons.compare_arrows_rounded,
       color: AppColors.accentPink,
     );
@@ -102,8 +102,8 @@ class _TransferAmountScreenState extends State<TransferAmountScreen> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
-                decoration: const InputDecoration(
-                  prefixText: '$kCurrencySymbol ',
+                decoration: InputDecoration(
+                  prefixText: '${WalletService().currencySymbol} ',
                   prefixStyle: TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -220,7 +220,7 @@ class _TransferSuccessScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  '$kCurrencySymbol ${double.tryParse(amount)?.toStringAsFixed(0) ?? amount} has been sent to ${name.split(' ').first}!',
+                  '${WalletService().currencySymbol} ${double.tryParse(amount)?.toStringAsFixed(0) ?? amount} has been sent to ${name.split(' ').first}!',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
                 ),

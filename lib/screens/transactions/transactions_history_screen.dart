@@ -1,3 +1,4 @@
+import '../../core/wallet_service.dart';
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../widgets/image_placeholder.dart';
@@ -92,7 +93,7 @@ class TransactionsHistoryScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          Text(m.amount,
+                          Text(WalletService.money(m.amount),
                               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                         ],
                       );

@@ -9,7 +9,7 @@ import '../../widgets/image_placeholder.dart';
 import '../../widgets/primary_button.dart';
 import '../shell/main_shell.dart';
 
-const _amountOptions = [10, 50, 100, 150, 200];
+const _amountOptions = [100, 200, 500, 700, 1000];
 
 /// Withdraw #1 (blank form) / #2 (amount chosen) / #3 (account picker
 /// modal) / #4 (custom amount, empty) / #5 (custom amount filled) / #6
@@ -31,7 +31,10 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
 
   double? get _amount {
     if (_selectedAmount != null) return _selectedAmount!.toDouble();
-    if (_customSelected) return double.tryParse(_customAmountController.text);
+    if (_customSelected) {
+      final typed = double.tryParse(_customAmountController.text);
+      return typed == null ? null : WalletService().toNaira(typed);
+    }
     return null;
   }
 
@@ -170,7 +173,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       hintText: 'Amount',
-                      prefixText: '$kCurrencySymbol ',
+                      prefixText: '${WalletService().currencySymbol} ',
                     ),
                   )
                 else
@@ -183,7 +186,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                     childAspectRatio: 1.6,
                     children: [
                       ..._amountOptions.map((amt) => _AmountChip(
-                            label: '$kCurrencySymbol$amt',
+                            label: WalletService.formatAmount(amt.toDouble()),
                             selected: _selectedAmount == amt,
                             onTap: () => setState(() {
                               _selectedAmount = amt;

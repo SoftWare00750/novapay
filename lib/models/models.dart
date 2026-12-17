@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/icon_registry.dart';
 
 /// A bank/debit card belonging to the user.
 class BankCard {
@@ -136,7 +137,7 @@ class TransactionItem {
         'status': status.index,
         'type': type.index,
         'amount': amount,
-        'icon': icon.codePoint,
+        'icon': AppIcons.keyOf(icon),
         'color': color.toARGB32(),
         'date': date.toIso8601String(),
       };
@@ -149,7 +150,7 @@ class TransactionItem {
       status: TxStatus.values[json['status'] as int],
       type: TxType.values[json['type'] as int],
       amount: (json['amount'] as num).toDouble(),
-      icon: IconData(json['icon'] as int, fontFamily: 'MaterialIcons'),
+      icon: AppIcons.iconOf(json['icon']),
       color: Color(json['color'] as int),
       date: DateTime.parse(json['date'] as String),
     );
