@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../data/mock_data.dart';
 import '../../widgets/common.dart';
-import '../../widgets/image_placeholder.dart';
 import '../../widgets/primary_button.dart';
 import '../shell/main_shell.dart';
 
@@ -38,7 +38,9 @@ class _MobileRechargeScreenState extends State<MobileRechargeScreen> {
   bool _confirming = false;
 
   bool get _canConfirm =>
-      _accountChosen && _phoneController.text.isNotEmpty && _selectedAmount != null;
+      _accountChosen &&
+      _phoneController.text.isNotEmpty &&
+      _selectedAmount != null;
 
   void _selectBeneficiary(int i) {
     setState(() {
@@ -83,7 +85,10 @@ class _MobileRechargeScreenState extends State<MobileRechargeScreen> {
                 GestureDetector(
                   onTap: () => setState(() => _accountChosen = true),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 16,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.fieldBackground,
                       borderRadius: BorderRadius.circular(16),
@@ -103,8 +108,10 @@ class _MobileRechargeScreenState extends State<MobileRechargeScreen> {
                             ),
                           ),
                         ),
-                        const Icon(Icons.keyboard_arrow_down_rounded,
-                            color: AppColors.textMuted),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: AppColors.textMuted,
+                        ),
                       ],
                     ),
                   ),
@@ -123,14 +130,23 @@ class _MobileRechargeScreenState extends State<MobileRechargeScreen> {
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    const Text('Directory',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                    const Text(
+                      'Directory',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
                     const Spacer(),
                     TextButton(
                       onPressed: () {},
-                      child: const Text('Find beneficiary',
-                          style: TextStyle(
-                              color: AppColors.primaryPurple, fontWeight: FontWeight.w700)),
+                      child: const Text(
+                        'Find beneficiary',
+                        style: TextStyle(
+                          color: AppColors.primaryPurple,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -145,13 +161,19 @@ class _MobileRechargeScreenState extends State<MobileRechargeScreen> {
                         selected: _selectedBeneficiary == i,
                         onTap: () => _selectBeneficiary(i),
                       ),
-                      if (i != _beneficiaries.length - 1) const SizedBox(width: 12),
+                      if (i != _beneficiaries.length - 1)
+                        const SizedBox(width: 12),
                     ],
                   ],
                 ),
                 const SizedBox(height: 20),
-                const Text('Phone number',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                const Text(
+                  'Phone number',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _phoneController,
@@ -160,21 +182,30 @@ class _MobileRechargeScreenState extends State<MobileRechargeScreen> {
                   decoration: const InputDecoration(hintText: 'Phone number'),
                 ),
                 const SizedBox(height: 20),
-                const Text('Choose amount',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                const Text(
+                  'Choose amount',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
+                ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     for (var i = 0; i < _amountOptions.length; i++) ...[
                       Expanded(
                         child: _AmountChip(
-                          label: WalletService.formatAmount(_amountOptions[i].toDouble()),
+                          label: WalletService.formatAmount(
+                            _amountOptions[i].toDouble(),
+                          ),
                           selected: _selectedAmount == _amountOptions[i],
-                          onTap: () =>
-                              setState(() => _selectedAmount = _amountOptions[i]),
+                          onTap: () => setState(
+                            () => _selectedAmount = _amountOptions[i],
+                          ),
                         ),
                       ),
-                      if (i != _amountOptions.length - 1) const SizedBox(width: 12),
+                      if (i != _amountOptions.length - 1)
+                        const SizedBox(width: 12),
                     ],
                   ],
                 ),
@@ -210,7 +241,11 @@ class _AddBeneficiaryTile extends StatelessWidget {
               color: AppColors.fieldBackground,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.add_rounded, color: AppColors.textMuted, size: 26),
+            child: const Icon(
+              Icons.add_rounded,
+              color: AppColors.textMuted,
+              size: 26,
+            ),
           ),
         ],
       ),
@@ -222,8 +257,11 @@ class _BeneficiaryTile extends StatelessWidget {
   final _Beneficiary beneficiary;
   final bool selected;
   final VoidCallback onTap;
-  const _BeneficiaryTile(
-      {required this.beneficiary, required this.selected, required this.onTap});
+  const _BeneficiaryTile({
+    required this.beneficiary,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -238,12 +276,12 @@ class _BeneficiaryTile extends StatelessWidget {
         ),
         child: Column(
           children: [
-           CircleAvatar(
-            radius: 30,
-            backgroundImage: AssetImage(
-    'assets/images/contact_${beneficiary.name.toLowerCase()}.png',
-        ),
-       ),
+            CircleAvatar(
+              radius: 30,
+              backgroundImage: AssetImage(
+                'assets/images/contact_${beneficiary.name.toLowerCase()}.png',
+              ),
+            ),
             const SizedBox(height: 8),
             Text(
               beneficiary.name,
@@ -264,7 +302,11 @@ class _AmountChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _AmountChip({required this.label, required this.selected, required this.onTap});
+  const _AmountChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -300,8 +342,11 @@ class _RechargeConfirmScreen extends StatefulWidget {
   final String from;
   final String to;
   final double amount;
-  const _RechargeConfirmScreen(
-      {required this.from, required this.to, required this.amount});
+  const _RechargeConfirmScreen({
+    required this.from,
+    required this.to,
+    required this.amount,
+  });
 
   @override
   State<_RechargeConfirmScreen> createState() => _RechargeConfirmScreenState();
@@ -346,26 +391,37 @@ class _RechargeConfirmScreenState extends State<_RechargeConfirmScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Confirm transaction information',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              const Text(
+                'Confirm transaction information',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              ),
               const SizedBox(height: 20),
-              const Text('From',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              const Text(
+                'From',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              ),
               const SizedBox(height: 8),
               _ReadonlyField(widget.from),
               const SizedBox(height: 18),
-              const Text('To',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              const Text(
+                'To',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              ),
               const SizedBox(height: 8),
               _ReadonlyField(widget.to),
               const SizedBox(height: 18),
-              const Text('Amount',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              const Text(
+                'Amount',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              ),
               const SizedBox(height: 8),
               _ReadonlyField(WalletService.formatAmount(widget.amount)),
               const Spacer(),
               PrimaryButton(
-                  label: 'Confirm', isLoading: _confirming, onPressed: _confirm),
+                label: 'Confirm',
+                isLoading: _confirming,
+                onPressed: _confirm,
+              ),
             ],
           ),
         ),
