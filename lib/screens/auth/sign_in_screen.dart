@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../widgets/app_text_field.dart';
-import '../../widgets/auth_illustration.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/wave_clipper.dart';
 import '../shell/main_shell.dart';
@@ -72,8 +72,11 @@ class _SignInScreenState extends State<SignInScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white, size: 18),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                   ),
                   const SizedBox(width: 4),
                   const Text(
@@ -115,86 +118,94 @@ class _SignInScreenState extends State<SignInScreen> {
                     child: ResponsiveCenter(
                       maxWidth: 460,
                       child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Welcome Back',
-                          style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryPurple,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Hello there, sign in to continue',
-                          style: TextStyle(color: AppColors.textSecondary),
-                        ),
-                        const SizedBox(height: 20),
-                        const Center(
-                     child: Image(
-                     image: AssetImage('assets/images/sign_in_lock.png'),
-                      width: 92,
-                      height: 92,
-                       ),
-                     ),
-                        const SizedBox(height: 12),
-                        AppTextField(
-                          hint: 'E-mail address',
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          hint: 'Password',
-                          controller: _passwordController,
-                          obscureText: true,
-                        ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) => const ForgotPasswordScreen()),
-                            ),
-                            child: const Text(
-                              'Forgot your password ?',
-                              style: TextStyle(color: AppColors.textSecondary),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Welcome Back',
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primaryPurple,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        PrimaryButton(
-                          label: 'Sign in',
-                          isLoading: _submitting,
-                          onPressed: _formValid ? _signIn : null,
-                        ),
-                        const SizedBox(height: 20),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text(
-                              "Don't have an account? ",
-                              style: TextStyle(color: AppColors.textSecondary),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Hello there, sign in to continue',
+                            style: TextStyle(color: AppColors.textSecondary),
+                          ),
+                          const SizedBox(height: 20),
+                          const Center(
+                            child: Image(
+                              image: AssetImage(
+                                'assets/images/sign_in_lock.png',
+                              ),
+                              width: 92,
+                              height: 92,
                             ),
-                            GestureDetector(
-                              onTap: () => Navigator.of(context).push(
+                          ),
+                          const SizedBox(height: 12),
+                          AppTextField(
+                            hint: 'E-mail address',
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+                          const SizedBox(height: 16),
+                          AppTextField(
+                            hint: 'Password',
+                            controller: _passwordController,
+                            obscureText: true,
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: () => Navigator.of(context).push(
                                 MaterialPageRoute(
-                                    builder: (_) => const SignUpScreen()),
+                                  builder: (_) => const ForgotPasswordScreen(),
+                                ),
                               ),
                               child: const Text(
-                                'Sign Up',
+                                'Forgot your password ?',
                                 style: TextStyle(
-                                  color: AppColors.primaryPurple,
-                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 60),
-                      ],
-                    ),
+                          ),
+                          const SizedBox(height: 8),
+                          PrimaryButton(
+                            label: 'Sign in',
+                            isLoading: _submitting,
+                            onPressed: _formValid ? _signIn : null,
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text(
+                                "Don't have an account? ",
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const SignUpScreen(),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Sign Up',
+                                  style: TextStyle(
+                                    color: AppColors.primaryPurple,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 60),
+                        ],
+                      ),
                     ),
                   ),
                 ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
-import '../../widgets/image_placeholder.dart';
 import '../transfer/transfer_contacts_screen.dart';
 import 'branch_screen.dart';
 import 'exchange_rate_screen.dart';
@@ -13,7 +13,12 @@ class _SearchEntry {
   final String subtitle;
   final WidgetBuilder builder;
   const _SearchEntry(
-      this.assetKey, this.icon, this.title, this.subtitle, this.builder);
+    this.assetKey,
+    this.icon,
+    this.title,
+    this.subtitle,
+    this.builder,
+  );
 }
 
 /// Search.png: a hub of four feature cards (not a contacts/text search box).
@@ -69,12 +74,19 @@ class SearchScreen extends StatelessWidget {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.of(context).maybePop(),
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                      ),
                     ),
                     const SizedBox(width: 4),
-                    const Text('Search',
-                        style:
-                            TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                    const Text(
+                      'Search',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -90,8 +102,9 @@ class SearchScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
-                        onTap: () => Navigator.of(context)
-                            .push(MaterialPageRoute(builder: e.builder)),
+                        onTap: () =>
+                            Navigator.of(context)
+                                .push(MaterialPageRoute(builder: e.builder)),
                         child: Container(
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
@@ -113,24 +126,29 @@ class SearchScreen extends StatelessWidget {
                                     Text(
                                       e.title,
                                       style: const TextStyle(
-                                          fontSize: 17, fontWeight: FontWeight.w700),
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       e.subtitle,
                                       style: const TextStyle(
-                                          color: AppColors.textSecondary,
-                                          fontSize: 13),
+                                        color: AppColors.textSecondary,
+                                        fontSize: 13,
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
                               Image(
-                              image: AssetImage('assets/images/${e.assetKey}.png'),
-                               width: 84,
-                              height: 64,
-                              fit: BoxFit.contain,
-                               ),
+                                image: AssetImage(
+                                  'assets/images/${e.assetKey}.png',
+                                ),
+                                width: 84,
+                                height: 64,
+                                fit: BoxFit.contain,
+                              ),
                             ],
                           ),
                         ),

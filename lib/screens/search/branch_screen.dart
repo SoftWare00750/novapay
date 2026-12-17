@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
 import '../../widgets/app_bottom_nav.dart';
-import '../../widgets/image_placeholder.dart';
 import '../shell/main_shell.dart';
 
 class _BranchResult {
@@ -54,27 +54,32 @@ class _BranchScreenState extends State<BranchScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 18,
+                    ),
                   ),
                   const SizedBox(width: 4),
-                  const Text('Branch',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                  const Text(
+                    'Branch',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
             ),
             // Map placeholder — swap for a real map widget/tiles.
-          Padding(
-           padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-               child: Image(
-                 image: AssetImage('assets/images/branch_map.png'),
-                    width: double.infinity,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image(
+                  image: AssetImage('assets/images/branch_map.png'),
+                  width: double.infinity,
                   height: 260,
-                    fit: BoxFit.cover,
-                       ),
-                    ),
-                 ),
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
             Expanded(
               child: Container(
                 margin: const EdgeInsets.only(top: 16),
@@ -103,17 +108,28 @@ class _BranchScreenState extends State<BranchScreen> {
                           final b = _branches[i];
                           return Row(
                             children: [
-                              const Icon(Icons.place_rounded,
-                                  color: AppColors.primaryPurple, size: 20),
+                              const Icon(
+                                Icons.place_rounded,
+                                color: AppColors.primaryPurple,
+                                size: 20,
+                              ),
                               const SizedBox(width: 14),
                               Expanded(
-                                child: Text(b.name,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w600, fontSize: 14.5)),
-                              ),
-                              Text(b.distance,
+                                child: Text(
+                                  b.name,
                                   style: const TextStyle(
-                                      color: AppColors.textMuted, fontSize: 12.5)),
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14.5,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                b.distance,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 12.5,
+                                ),
+                              ),
                             ],
                           );
                         },

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/wallet_service.dart';
-import '../../widgets/common.dart';
-import '../../widgets/image_placeholder.dart';
 import '../auth/sign_in_screen.dart';
 import 'settings_change_password_screen.dart';
 
@@ -37,12 +36,19 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.of(context).maybePop(),
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                      ),
                     ),
                     const SizedBox(width: 4),
-                    const Text('Setting',
-                        style:
-                            TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                    const Text(
+                      'Setting',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -52,9 +58,11 @@ class SettingsScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         CircleAvatar(
-                         radius: 42,
-                          backgroundImage: AssetImage('assets/images/profile_photo.png'),
-                            ),
+                          radius: 42,
+                          backgroundImage: AssetImage(
+                            'assets/images/profile_photo.png',
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         Text(
                           wallet.userName,
@@ -78,15 +86,21 @@ class SettingsScreen extends StatelessWidget {
                         label: 'Password',
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
-                              builder: (_) => const SettingsChangePasswordScreen()),
+                            builder: (_) =>
+                                const SettingsChangePasswordScreen(),
+                          ),
                         ),
                       ),
                       const Divider(height: 1),
                       const _SettingsTile(
-                          icon: Icons.language_rounded, label: 'Languages'),
+                        icon: Icons.language_rounded,
+                        label: 'Languages',
+                      ),
                       const Divider(height: 1),
                       const _SettingsTile(
-                          icon: Icons.info_outline_rounded, label: 'App information'),
+                        icon: Icons.info_outline_rounded,
+                        label: 'App information',
+                      ),
                       const Divider(height: 1),
                       const _SettingsTile(
                         icon: Icons.headset_mic_outlined,
@@ -104,7 +118,11 @@ class SettingsScreen extends StatelessWidget {
                     onTap: () => _logOut(context),
                     child: const Row(
                       children: [
-                        Icon(Icons.logout_rounded, color: AppColors.accentRed, size: 20),
+                        Icon(
+                          Icons.logout_rounded,
+                          color: AppColors.accentRed,
+                          size: 20,
+                        ),
                         SizedBox(width: 14),
                         Text(
                           'Log out',
@@ -132,8 +150,12 @@ class _SettingsTile extends StatelessWidget {
   final String? trailingText;
   final VoidCallback? onTap;
 
-  const _SettingsTile(
-      {required this.icon, required this.label, this.trailingText, this.onTap});
+  const _SettingsTile({
+    required this.icon,
+    required this.label,
+    this.trailingText,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -144,12 +166,27 @@ class _SettingsTile extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(label, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 15,
+                ),
+              ),
             ),
             if (trailingText != null)
-              Text(trailingText!, style: const TextStyle(color: AppColors.textMuted, fontSize: 13))
+              Text(
+                trailingText!,
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 13,
+                ),
+              )
             else
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textMuted,
+              ),
           ],
         ),
       ),

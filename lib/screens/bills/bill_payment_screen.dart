@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../data/mock_data.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
-import '../../widgets/image_placeholder.dart';
 import '../../widgets/primary_button.dart';
 import '../shell/main_shell.dart';
 
@@ -84,7 +84,9 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
       backgroundColor: AppColors.scaffoldBackground,
       appBar: _step == _Step.success
           ? null
-          : ScreenHeader(title: _step == _Step.code ? 'Pay the bill' : bill.title),
+          : ScreenHeader(
+              title: _step == _Step.code ? 'Pay the bill' : bill.title,
+            ),
       body: SafeArea(
         top: _step == _Step.success,
         child: Padding(
@@ -126,7 +128,10 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
             children: [
               if (_needsCompany) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.fieldBackground,
                     borderRadius: BorderRadius.circular(16),
@@ -137,7 +142,9 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
                       hint: const Text('Choose company'),
                       value: _company,
                       items: const ['NovaNet', 'CityLink', 'FiberOne']
-                          .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                          .map(
+                            (c) => DropdownMenuItem(value: c, child: Text(c)),
+                          )
                           .toList(),
                       onChanged: (v) => setState(() => _company = v),
                     ),
@@ -145,11 +152,14 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
                 ),
                 const SizedBox(height: 18),
               ],
-              Text('Type ${bill.title.toLowerCase()} code',
-                  style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textMuted)),
+              Text(
+                'Type ${bill.title.toLowerCase()} code',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textMuted,
+                ),
+              ),
               const SizedBox(height: 10),
               TextField(
                 controller: _codeController,
@@ -181,8 +191,10 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Center(
-          child: Text('01/10/2019 - 01/11/2019',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+          child: Text(
+            '01/10/2019 - 01/11/2019',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12.5),
+          ),
         ),
         const SizedBox(height: 14),
         Container(
@@ -202,8 +214,10 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('All the Bills',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const Text(
+                'All the Bills',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 14),
               _row('Name', 'Jackson Maine'),
               _row('Address', '403 East 4th Street, Santa Ana'),
@@ -212,18 +226,27 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
               _row('From', '01/10/2019'),
               _row('To', '01/11/2019'),
               const Divider(height: 24),
-              _row('${bill.title.split(' ').first} fee',
-                  WalletService.formatAmount(_fee),
-                  valueColor: AppColors.primaryPurple),
+              _row(
+                '${bill.title.split(' ').first} fee',
+                WalletService.formatAmount(_fee),
+                valueColor: AppColors.primaryPurple,
+              ),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 6),
                 child: Divider(height: 1),
               ),
-              _row('Tax', WalletService.formatAmount(_tax),
-                  valueColor: AppColors.primaryPurple),
+              _row(
+                'Tax',
+                WalletService.formatAmount(_tax),
+                valueColor: AppColors.primaryPurple,
+              ),
               const Divider(height: 24),
-              _row('TOTAL', WalletService.formatAmount(_total),
-                  bold: true, valueColor: AppColors.accentRed),
+              _row(
+                'TOTAL',
+                WalletService.formatAmount(_total),
+                bold: true,
+                valueColor: AppColors.accentRed,
+              ),
             ],
           ),
         ),
@@ -237,30 +260,47 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
           child: Row(
             children: [
               Expanded(
-                child: Text(MockData.primaryCard.maskedNumber,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                child: Text(
+                  MockData.primaryCard.maskedNumber,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
-              const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: AppColors.textMuted,
+              ),
             ],
           ),
         ),
         const SizedBox(height: 20),
-        PrimaryButton(label: 'Pay the bill', isLoading: _paying, onPressed: _pay),
+        PrimaryButton(
+          label: 'Pay the bill',
+          isLoading: _paying,
+          onPressed: _pay,
+        ),
       ],
     );
   }
 
-  Widget _row(String label, String value, {bool bold = false, Color? valueColor}) {
+  Widget _row(
+    String label,
+    String value, {
+    bool bold = false,
+    Color? valueColor,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: TextStyle(
-                  color: bold ? AppColors.textPrimary : AppColors.textSecondary,
-                  fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: 13.5)),
+          Text(
+            label,
+            style: TextStyle(
+              color: bold ? AppColors.textPrimary : AppColors.textSecondary,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+              fontSize: 13.5,
+            ),
+          ),
           const Spacer(),
           Flexible(
             child: Text(
@@ -285,14 +325,17 @@ class _BillPaymentScreenState extends State<BillPaymentScreen> {
         const Spacer(flex: 2),
         Image(
           image: AssetImage('assets/images/bill_payment_success.png'),
-              width: 220,
-              height: 160,
-                    ),
+          width: 220,
+          height: 160,
+        ),
         const SizedBox(height: 28),
         const Text(
           'Transaction successfully!',
           style: TextStyle(
-              fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.primaryPurple),
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primaryPurple,
+          ),
         ),
         const SizedBox(height: 10),
         Text(

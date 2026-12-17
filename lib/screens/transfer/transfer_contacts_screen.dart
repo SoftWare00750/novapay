@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
 import '../../data/mock_data.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
-import '../../widgets/image_placeholder.dart';
 import 'transfer_amount_screen.dart';
 
 class TransferContactsScreen extends StatefulWidget {
@@ -76,9 +76,9 @@ class _ContactRow extends StatelessWidget {
           CircleAvatar(
             radius: 24,
             backgroundImage: AssetImage(
-                'assets/images/contact_${contact.name.split(' ').first.toLowerCase()}.png',
-  ),
-),
+              'assets/images/contact_${contact.name.split(' ').first.toLowerCase()}.png',
+            ),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Text(

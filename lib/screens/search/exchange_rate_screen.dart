@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
 import '../../widgets/app_bottom_nav.dart';
-import '../../widgets/image_placeholder.dart';
 import '../shell/main_shell.dart';
 
 class _RateEntry {
@@ -55,11 +55,16 @@ class ExchangeRateScreen extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 18,
+                    ),
                   ),
                   const SizedBox(width: 4),
-                  const Text('Exchange rate',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                  const Text(
+                    'Exchange rate',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -69,31 +74,43 @@ class ExchangeRateScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       flex: 3,
-                      child: Text('Country',
-                          style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Country',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     Expanded(
-                      child: Text('Buy',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Buy',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     Expanded(
-                      child: Text('Sell',
-                          textAlign: TextAlign.right,
-                          style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Sell',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
               Expanded(
                 child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   itemCount: _rates.length,
                   separatorBuilder: (_, _) => const Divider(height: 24),
                   itemBuilder: (context, i) {
@@ -105,27 +122,37 @@ class ExchangeRateScreen extends StatelessWidget {
                           child: Row(
                             children: [
                               ClipRRect(
-                             borderRadius: BorderRadius.circular(4),
-                            child: Image(
-                          image: AssetImage('assets/images/${r.assetKey}.png'),
-                       width: 30,
-                       height: 22,
-                       fit: BoxFit.cover,
-                     ),
-                       ),
+                                borderRadius: BorderRadius.circular(4),
+                                child: Image(
+                                  image: AssetImage(
+                                    'assets/images/${r.assetKey}.png',
+                                  ),
+                                  width: 30,
+                                  height: 22,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Text(r.country,
-                                    style: const TextStyle(fontWeight: FontWeight.w500)),
+                                child: Text(
+                                  r.country,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                         ),
-                        Expanded(child: Text(r.buy, textAlign: TextAlign.center)),
                         Expanded(
-                          child: Text(r.sell,
-                              textAlign: TextAlign.right,
-                              style: const TextStyle(fontWeight: FontWeight.w600)),
+                          child: Text(r.buy, textAlign: TextAlign.center),
+                        ),
+                        Expanded(
+                          child: Text(
+                            r.sell,
+                            textAlign: TextAlign.right,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
                         ),
                       ],
                     );

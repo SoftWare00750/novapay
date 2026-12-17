@@ -1,10 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/responsive.dart';
 import '../../core/wallet_service.dart';
 import '../../widgets/app_text_field.dart';
-import '../../widgets/auth_illustration.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/wave_clipper.dart';
 import '../shell/main_shell.dart';
@@ -81,8 +81,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white, size: 18),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                   ),
                   const SizedBox(width: 4),
                   const Text(
@@ -140,13 +143,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             style: TextStyle(color: AppColors.textSecondary),
                           ),
                           const SizedBox(height: 20),
-                        const Center(
-  child: Image(
-    image: AssetImage('assets/images/sign_up_phone.png'),
-    width: 190,
-    height: 190,
-  ),
-),
+                          const Center(
+                            child: Image(
+                              image: AssetImage(
+                                'assets/images/sign_up_phone.png',
+                              ),
+                              width: 190,
+                              height: 190,
+                            ),
+                          ),
                           const SizedBox(height: 12),
                           AppTextField(
                             controller: _nameController,
@@ -192,8 +197,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     ),
                                     children: [
                                       const TextSpan(
-                                          text:
-                                              'By creating an account your aggree to our '),
+                                        text: 'By creating an account your aggree to our ',
+                                      ),
                                       TextSpan(
                                         text: 'Term and Condtions',
                                         style: const TextStyle(
@@ -221,7 +226,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             children: [
                               const Text(
                                 'Have an account? ',
-                                style: TextStyle(color: AppColors.textSecondary),
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                               GestureDetector(
                                 onTap: () => Navigator.of(context).maybePop(),

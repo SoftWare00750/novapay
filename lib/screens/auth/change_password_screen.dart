@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_colors.dart';
 import '../../core/responsive.dart';
 import '../../widgets/app_text_field.dart';
-import '../../widgets/image_placeholder.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/wave_clipper.dart';
 import 'sign_in_screen.dart';
@@ -75,8 +75,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white, size: 18),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                   ),
                   // Title is hidden on the success step, per design.
                   if (!_success) ...[
@@ -201,11 +204,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         const SizedBox(height: 12),
-       Image(
-  image: AssetImage('assets/images/change_password_success.png'),
-  width: 260,
-  height: 200,
-),
+        Image(
+          image: AssetImage('assets/images/change_password_success.png'),
+          width: 260,
+          height: 200,
+        ),
         const SizedBox(height: 28),
         const Text(
           'Change password successfully!',
